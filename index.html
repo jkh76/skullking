@@ -262,7 +262,7 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   <div class="tog"><div>라운드 구성</div><select id="sRounds"></select></div>
   <div class="tog"><div>진행 속도</div><div class="seg" id="sSpeed"><button data-v="slow">느림</button><button data-v="normal">보통</button><button data-v="fast">빠름</button></div></div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="sRulesBtn" style="color:#2b1d0e;border-color:#b89b5e">📖 규칙 보기</button><button class="btn gold" id="sStart">⚓ 출항!</button></div>
-  <div class="ver">v1.7 · 2026-11-29</div>
+  <div class="ver">v1.8 · 2026-11-29</div>
 </div></div>
 
 <div id="roulette" class="ov"><div class="panel"><h2>🎯 차례 정하기</h2><div class="rchips"></div><div class="rorder"></div><div class="rmsg"></div><div class="rbtn"></div></div></div>
@@ -289,7 +289,6 @@ const ROUND_SETS = {
   swift: { name: '짧은 전투 (5장×5)', list: [5, 5, 5, 5, 5] },
   broadside: { name: '전면전 (10장×10)', list: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10] },
   whirlpool: { name: '소용돌이 (9,9,7,7…1,1)', list: [9, 9, 7, 7, 5, 5, 3, 3, 1, 1] },
-  bedtime: { name: '자기 전 한 판 (1장×1)', list: [1] },
 };
 
 function makeDeck(o) {
@@ -760,6 +759,7 @@ function loadSet() {
 }
 function saveSet() { try { localStorage.setItem(LS, JSON.stringify(SET)); } catch (e) { } }
 let SET = loadSet();
+if (!ROUND_SETS[SET.rounds]) SET.rounds = 'basic'; // 없어진 라운드 구성이 저장돼 있으면 기본으로
 const SPD = { slow: 1.45, normal: 1, fast: .55 };
 const ABORT = { abort: true };
 let G = { gid: 0 };
