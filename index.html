@@ -212,6 +212,7 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   #phase{font-size:19px;min-height:18px;padding-top:2px;padding-bottom:2px}
   #table{margin:4px 6px}
 }
+.ghostfx{position:fixed;left:0;top:0;z-index:44;pointer-events:none;filter:drop-shadow(0 0 14px #cfe8ffcc) drop-shadow(0 4px 6px #0008)}
 </style>
 </head>
 <body>
@@ -240,7 +241,7 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   <div class="tog"><div>라운드 구성</div><select id="sRounds"></select></div>
   <div class="tog"><div>진행 속도</div><div class="seg" id="sSpeed"><button data-v="slow">느림</button><button data-v="normal">보통</button><button data-v="fast">빠름</button></div></div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="sRulesBtn" style="color:#2b1d0e;border-color:#b89b5e">📖 규칙 보기</button><button class="btn gold" id="sStart">⚓ 출항!</button></div>
-  <div class="ver">v1.3 · 2026-11-29</div>
+  <div class="ver">v1.4 · 2026-11-29</div>
 </div></div>
 
 <div id="roulette" class="ov"><div class="panel"><h2>🎯 차례 정하기</h2><div class="rchips"></div><div class="rorder"></div><div class="rmsg"></div><div class="rbtn"></div></div></div>
@@ -790,6 +791,7 @@ const SFX = (() => {
     ability: () => play(() => { [392, 523, 659, 784].forEach((f, i) => tone(f, i * .06, .2, 'square', .06)); }),
     good: () => play(() => { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .09, .28, 'triangle', .18)); }),
     bad: () => play(() => { tone(330, 0, .25, 'sawtooth', .08, 220); tone(220, .2, .35, 'sawtooth', .08, 150); }),
+    ghost: () => play(() => { tone(520, 0, .9, 'sine', .16, 260); tone(780, .1, .8, 'sine', .08, 390); tone(400, .55, .7, 'triangle', .1, 300); }),
     crown: () => play(() => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .1, .3, 'triangle', .2)); tone(1568, .42, .7, 'sine', .14); }),
   };
 })();
@@ -870,7 +872,7 @@ function render() {
     if (pid === G.trickLeader && G.plays && G.plays.length === 0 && G.phaseName === 'trick') d.classList.add('lead');
     if (pid === 'G') {
       d.classList.add('ghost');
-      d.innerHTML = `<div class="nm"><span class="ord" style="background:#9e9e9e">${ordNo(pid)}</span><b>👻 그레이비어드</b><span class="ic"></span></div><div class="st"><span class="bw">✅${G.ghost.won}</span><span class="sc" style="color:#cfd8dc">총 ${G.ghost.totalWon + G.ghost.won}트릭</span></div><div class="bd"><span>보너스 ${G.ghost.totalBonus + G.ghost.caps.reduce((a, c) => a + c.pts, 0)}(참고)</span></div><div class="cnt">🂠${dealtCount(G.ghost.hand)}</div>`;
+      d.innerHTML = `<div class="nm"><span class="ord" style="background:#9e9e9e">${ordNo(pid)}</span><b>👻 그레이비어드</b><span class="ic"></span></div><div class="st"><span>비딩 없음</span></div><div class="bd"></div><div class="cnt">🂠${dealtCount(G.ghost.hand)}</div>`;
     } else {
       const p = G.players[pid];
       if (!isMulti() && !p.ai) d.classList.add('me');
@@ -984,7 +986,7 @@ function cardDesc(c) {
     case 'mermaid': return `<b>인어</b> 숫자·스컬킹을 이기고 해적에게 져요<br><small>스컬킹을 잡으면 +40 · 셋이 다 나오면 인어 승리</small>`;
     case 'escape': return `<b>백기</b> 모든 카드에 져요<br><small>트릭을 피하고 싶을 때</small>`;
     case 'loot': return `<b>전리품</b> 백기처럼 져요<br><small>트릭 승자와 동맹 · 둘 다 비딩 성공하면 각자 +20</small>`;
-    case 'kraken': return `<b>크라켄</b> 이 트릭을 통째로 없애요<br><small>원래 이겼을 사람이 다음 트릭을 시작해요</small>`;
+    case 'kraken': return `<b>크라켄</b> 이 트릭을 통째로 없애요<br><small>크라켄을 낸 사람의 왼쪽 사람이 다음 트릭을 시작해요</small>`;
     case 'whale': return `<b>흰고래</b> 특수 카드는 힘을 잃고 숫자만 비교해요<br><small>가장 큰 숫자 승리 · 숫자가 없으면 트릭이 사라져요</small>`;
   }
   return '';
@@ -1132,13 +1134,18 @@ async function startGame() {
   try {
     const order = await rouletteOrder(seats, gid);
     G.players = order.map((s, i) => ({ id: i, ...s, score: 0, hand: [], bid: null, won: 0, caps: [], rb: 0, shot: 'grape' }));
-    if (G.players.length === 2) G.ghost = { hand: [], won: 0, caps: [], totalWon: 0, totalBonus: 0 };
+    if (G.players.length === 2) G.ghost = { hand: [] };
     G.rounds = roundList(o, handsCount());
     if (!isMulti()) G.viewer = G.players.find(p => !p.ai).id;
     render();
     for (let ri = 0; ri < G.rounds.length; ri++) await playRound(ri, gid);
     await finalScreen(gid);
   } catch (e) { if (e !== ABORT) { console.error(e); toast('오류가 났어요: ' + e.message, 5000); } }
+}
+// 자리 순서에서 왼쪽(다음) 사람. 2인은 나 → 그레이비어드 → 상대 순으로 앉음
+function leftOf(pid) {
+  if (G.ghost) { const ring = [0, 'G', 1]; return ring[(ring.indexOf(pid) + 1) % 3]; }
+  return (pid + 1) % G.players.length;
 }
 function trickOrder(leader) {
   if (G.ghost) {
@@ -1155,7 +1162,7 @@ async function playRound(ri, gid) {
   Object.assign(G, { ri, n, trickNo: 0, plays: [], alliances: [], bidShown: false, shotShown: false, phaseName: 'deal', turn: null, seen: new Set(), known: {} });
   for (const p of G.players) Object.assign(p, { hand: [], bid: null, won: 0, caps: [], rb: 0, shot: 'grape' });
   let leader;
-  if (G.ghost) { G.starter = ri % 2; leader = G.starter; G.ghost.hand = []; G.ghost.won = 0; G.ghost.caps = []; } else leader = ri % G.players.length;
+  if (G.ghost) { G.starter = ri % 2; leader = G.starter; G.ghost.hand = []; } else leader = ri % G.players.length;
   G.roundLeader = leader; G.trickLeader = leader;
   const deck = shuffle(makeDeck(o)); G.all = deck.slice();
   const order = trickOrder(leader), seq = [];
@@ -1343,9 +1350,10 @@ async function resolveAndShow(gid) {
     await banner('🐙 크라켄!<br><span style="font-size:.45em">이 트릭은 바다 밑으로…</span>', '#2a0d2acc', 1100); chk(gid);
     gsap.to(slots.map(s => s.querySelector('.card')), { y: 80, rotation: () => Math.random() * 40 - 20, opacity: 0, duration: .8, stagger: .05, ease: 'power2.in' });
     await wait(900); chk(gid);
-    phase(res.would >= 0 ? `트릭이 사라졌어요. 원래 승자 ${name(res.would)}이(가) 다음 트릭을 시작해요` : '트릭이 사라졌어요');
-    await wait(1200); chk(gid);
-    return await afterTrick(res.next, gid);
+    const kp = plays[res.monster].pid, nx = leftOf(kp);
+    phase(`트릭이 사라졌어요. 크라켄을 낸 ${pname(kp)}의 왼쪽, ${pname(nx)}이(가) 다음 트릭을 시작해요`);
+    await wait(1500); chk(gid);
+    return await afterTrick(nx, gid);
   }
   if (res.mode === 'whale' || res.mode === 'whale-void') {
     SFX.whale();
@@ -1373,10 +1381,7 @@ async function resolveAndShow(gid) {
     // 전리품 동맹
     plays.forEach(pl => { if (pl.card.t === 'loot' && pl.pid !== 'G' && pl.pid !== wpid) { G.alliances.push([pl.pid, wpid]); setTimeout(() => toast(`🤝 ${pname(pl.pid)} ↔ ${pname(wpid)} 동맹! 둘 다 성공하면 각자 +20`), 900); } });
   } else {
-    G.ghost.won++;
-    const caps = captureBonus(plays, res); G.ghost.caps.push(...caps);
-    const r = slots[wi].getBoundingClientRect();
-    caps.forEach((c, k) => floatText(r, `👻 ${c.label} (참고)`, .25 + k * .35, '#cfd8dc'));
+    ghostSpin();
     plays.forEach(pl => { if (pl.card.t === 'loot' && pl.pid !== 'G') setTimeout(() => toast('그레이비어드와는 동맹을 맺을 수 없어요'), 900); });
   }
   await wait(1300); chk(gid);
@@ -1395,6 +1400,32 @@ async function resolveAndShow(gid) {
 async function afterTrick(next, gid) {
   G.plays = []; renderTrick(); render();
   return next;
+}
+
+// ---------------- 그레이비어드 승리 연출: 테이블 가운데를 한 바퀴 ----------------
+const GHOST_SVG = `<svg viewBox="0 0 100 110" width="100%" height="100%"><defs><radialGradient id="gh-g" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e3ecf3"/><stop offset="1" stop-color="#b8c7d3"/></radialGradient></defs>
+<path d="M18 98 V48 Q18 14 50 14 Q82 14 82 48 V98 L73 90 L64 98 L55 90 L46 98 L37 90 L28 98 Z" fill="url(#gh-g)" stroke="#9fb3c2" stroke-width="2" opacity=".95"/>
+<path d="M14 26 Q30 8 50 8 Q70 8 86 26 Q68 20 50 21 Q32 20 14 26Z" fill="#2b2b2b" stroke="#111"/><path d="M22 23 Q50 15 78 23" stroke="#c9a227" stroke-width="2" fill="none"/>
+<ellipse cx="39" cy="46" rx="6" ry="8" fill="#1d2b36"/><ellipse cx="61" cy="46" rx="6" ry="8" fill="#1d2b36"/><circle cx="41" cy="43" r="2" fill="#fff"/><circle cx="63" cy="43" r="2" fill="#fff"/>
+<path d="M30 58 Q34 84 50 90 Q66 84 70 58 Q60 66 50 64 Q40 66 30 58Z" fill="#9aa5ad"/><path d="M38 60 Q50 55 62 60 Q50 63 38 60Z" fill="#7d878e"/>
+<ellipse cx="50" cy="66" rx="4" ry="5" fill="#2b3a45"/></svg>`;
+async function ghostSpin() {
+  SFX.ghost();
+  const T = $('#table').getBoundingClientRect();
+  const cx = T.left + T.width / 2, cy = T.top + T.height / 2;
+  const R = Math.min(T.width, T.height) * .3, size = Math.max(70, Math.min(140, Math.min(T.width, T.height) * .32));
+  const e = document.createElement('div'); e.className = 'ghostfx'; e.innerHTML = GHOST_SVG;
+  e.style.width = size + 'px'; e.style.height = size * 1.1 + 'px';
+  document.body.appendChild(e);
+  const o = { a: -90, s: .3, op: 0 };
+  const place = () => { const r = o.a * Math.PI / 180; gsap.set(e, { x: cx + R * Math.cos(r) - size / 2, y: cy + R * Math.sin(r) - size * .55, scale: o.s, opacity: o.op, rotation: Math.sin(r * 2) * 12 }); };
+  place();
+  const tl = gsap.timeline({ onUpdate: place });
+  tl.to(o, { s: 1, op: 1, duration: .35, ease: 'back.out(2)' })
+    .to(o, { a: 270, duration: 1.6 * SPD[SET.speed], ease: 'power1.inOut' })
+    .to(o, { s: .2, op: 0, duration: .35, ease: 'power2.in' });
+  await tl;
+  e.remove();
 }
 
 // ---------------- 해적 능력 ----------------
@@ -1482,9 +1513,8 @@ async function roundEnd(gid) {
   const sc = scoreRound(G.players, G.n, G.o, G.alliances);
   const rows = G.players.map((p, i) => ({ id: p.id, bid: p.bid, won: p.won, shot: p.shot, caps: p.caps.slice(), ...sc[i] }));
   rows.forEach(r => G.players[r.id].score += r.total);
-  let gRow = null;
-  if (G.ghost) { const gb = G.ghost.caps.reduce((a, c) => a + c.pts, 0); G.ghost.totalWon += G.ghost.won; G.ghost.totalBonus += gb; gRow = { won: G.ghost.won, bonus: gb, caps: G.ghost.caps.slice() }; }
-  G.hist.push({ n: G.n, rows, ghost: gRow });
+
+  G.hist.push({ n: G.n, rows });
   render();
   const anyOk = rows.some(r => r.bid === r.won && !G.players[r.id].ai) || (!isMulti() && false);
   const me = G.players.find(p => !p.ai);
@@ -1495,7 +1525,7 @@ async function roundEnd(gid) {
     const p = G.players[r.id];
     const bon = [...r.caps.map(c => `${c.label} +${c.pts}`), ...(r.loot ? [`전리품 동맹 +${r.loot}`] : []), ...(r.bet ? [`라스칼 걸기 ${r.bet > 0 ? '+' : ''}${r.bet}`] : []), ...(G.o.cannon && r.shot === 'cannon' ? ['💣 캐논볼'] : [])];
     return `<tr><td class="l"><span style="color:${p.color}">●</span> ${esc(p.name)}</td><td>${r.bid}</td><td>${r.won}${r.bid === r.won ? ' ✅' : ' ❌'}</td><td>${fmt(r.base)}</td><td>${fmt(r.bonus)}</td><td><b>${fmt(r.total)}</b></td><td><b>${p.score}</b></td></tr>${bon.length ? `<tr><td></td><td colspan="6"><div class="chips">${bon.map(b => `<span>${esc(b)}</span>`).join('')}${r.bid !== r.won && r.caps.length ? '<span>(비딩 실패로 보너스 없음)</span>' : ''}</div></td></tr>` : ''}`;
-  }).join('')}${gRow ? `<tr style="opacity:.8"><td class="l">👻 그레이비어드</td><td>—</td><td>${gRow.won}</td><td>—</td><td>${gRow.bonus ? gRow.bonus + '<small>(참고)</small>' : 0}</td><td>—</td><td><small>총 ${G.ghost.totalWon}트릭</small></td></tr>` : ''}</table>${gRow ? '<div class="note center">그레이비어드는 규칙상 점수가 없어 트릭 수와 보너스를 참고로만 보여 줘요</div>' : ''}`;
+  }).join('')}</table>`;
   await modal(`${G.ri + 1}라운드 결과`, html, [{ label: last ? '🏆 최종 결과' : '다음 라운드 ⚓', cls: 'gold', v: 1 }]);
   chk(gid);
 }
@@ -1504,7 +1534,7 @@ async function finalScreen(gid) {
   SFX.crown();
   const top = rank[0].score, winners = rank.filter(p => p.score === top);
   const html = `<div class="center" style="font-size:54px" id="crown">👑</div><div class="center pbig">${winners.map(p => esc(p.name)).join(', ')}</div><div class="center" style="margin-bottom:10px">일곱 바다의 선장이 되었어요!</div>
-    <table class="sc"><tr><th>순위</th><th>이름</th><th>점수</th></tr>${rank.map((p, i) => `<tr><td>${rank.findIndex(q => q.score === p.score) + 1}</td><td class="l"><span style="color:${p.color}">●</span> ${esc(p.name)}${p.ai ? ` <small>(AI·${LEVEL[p.ai]})</small>` : ''}</td><td><b>${p.score}</b></td></tr>`).join('')}${G.ghost ? `<tr style="opacity:.8"><td>—</td><td class="l">👻 그레이비어드</td><td><small>${G.ghost.totalWon}트릭 · 보너스 ${G.ghost.totalBonus}(참고)</small></td></tr>` : ''}</table>`;
+    <table class="sc"><tr><th>순위</th><th>이름</th><th>점수</th></tr>${rank.map((p, i) => `<tr><td>${rank.findIndex(q => q.score === p.score) + 1}</td><td class="l"><span style="color:${p.color}">●</span> ${esc(p.name)}${p.ai ? ` <small>(AI·${LEVEL[p.ai]})</small>` : ''}</td><td><b>${p.score}</b></td></tr>`).join('')}</table>`;
   const v = await modal('🏆 최종 결과', html, [{ label: '📊 점수표', v: 'board' }, { label: '다시 하기', cls: 'gold', v: 'again' }, { label: '설정으로', v: 'setup' }],
     () => gsap.fromTo('#crown', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: .8, ease: 'elastic.out(1.2,.4)' }));
   if (gid !== G.gid) return;
@@ -1517,10 +1547,9 @@ async function finalScreen(gid) {
 function showBoard() {
   if (!G.players || !G.players.length) return info('📊 점수표', '<div class="center">게임을 시작하면 볼 수 있어요</div>');
   const ps = G.players;
-  const gh = G.ghost ? `<th style="color:#cfd8dc">👻</th>` : '';
-  const html = `<div style="overflow:auto"><table class="sc"><tr><th>R</th>${ps.map(p => `<th style="color:${p.color}">${esc(p.name)}</th>`).join('')}${gh}</tr>
-  ${G.hist.map((h, i) => `<tr><td><b>${i + 1}</b><br><small>${h.n}장</small></td>${h.rows.map(r => `<td><small>${r.bid}/${r.won}</small><br><span class="${r.total > 0 ? 'pos' : r.total < 0 ? 'neg' : ''}">${r.total > 0 ? '+' : ''}${r.total}</span></td>`).join('')}${h.ghost ? `<td><small>-/${h.ghost.won}</small><br><small>${h.ghost.bonus ? '+' + h.ghost.bonus : ''}</small></td>` : ''}</tr>`).join('')}
-  <tr><td><b>합계</b></td>${ps.map(p => `<td><b>${p.score}</b></td>`).join('')}${G.ghost ? `<td><small>${G.ghost.totalWon}트릭<br>보너스 ${G.ghost.totalBonus}</small></td>` : ''}</tr></table></div><div class="note center">작은 글씨는 비딩/획득${G.ghost ? ' · 👻 그레이비어드는 점수 없이 참고만' : ''}</div>`;
+  const html = `<div style="overflow:auto"><table class="sc"><tr><th>R</th>${ps.map(p => `<th style="color:${p.color}">${esc(p.name)}</th>`).join('')}</tr>
+  ${G.hist.map((h, i) => `<tr><td><b>${i + 1}</b><br><small>${h.n}장</small></td>${h.rows.map(r => `<td><small>${r.bid}/${r.won}</small><br><span class="${r.total > 0 ? 'pos' : r.total < 0 ? 'neg' : ''}">${r.total > 0 ? '+' : ''}${r.total}</span></td>`).join('')}</tr>`).join('')}
+  <tr><td><b>합계</b></td>${ps.map(p => `<td><b>${p.score}</b></td>`).join('')}</tr></table></div><div class="note center">작은 글씨는 비딩/획득</div>`;
   info('📊 점수표', html);
 }
 function showRules() {
@@ -1537,7 +1566,7 @@ function showRules() {
 <p><b>점수 (라스칼 방식)</b> — 10×카드 수를 걸고 정확히 맞히면 전부, 1 차이면 절반, 2 이상 차이면 0. 캐논볼은 맞히면 15×카드 수, 틀리면 0.</p>
 <p><b>보너스 (비딩 성공 시)</b> — 컬러 14 +10, 검정 14 +20, 해적이 인어 포획 +20, 스컬킹이 해적 포획 +30, 인어가 스컬킹 포획 +40.</p>
 <p><b>확장 카드</b></p><ul>
-<li>🐙 크라켄 → 트릭이 사라짐. 원래 이겼을 사람이 다음을 시작</li>
+<li>🐙 크라켄 → 트릭이 사라짐. 크라켄을 낸 사람의 왼쪽 사람이 다음을 시작</li>
 <li>🐋 흰고래 → 특수 카드 무력화, 숫자만 비교(동점은 먼저 낸 카드). 숫자가 없으면 트릭이 사라지고 흰고래를 낸 사람이 다음을 시작</li>
 <li>크라켄과 흰고래가 함께 나오면 나중에 낸 쪽만 적용</li>
 <li>💰 전리품 → 백기처럼 지고, 그 트릭 승자와 동맹. 둘 다 성공하면 각자 +20</li></ul>
