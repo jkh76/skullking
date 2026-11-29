@@ -126,11 +126,11 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
 .chips span{font-size:11px;background:#2b1d0e14;border-radius:6px;padding:0 4px}
 #roulette .panel{text-align:center}
-.rchips{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:8px;margin:8px 0}
+.rchips{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:12px 10px;margin:12px 4px 8px}
 .rchip{position:relative;padding:10px 6px;border-radius:12px;background:#fff7e0;border:2px solid #d6c08a;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
-.rchip.hi{background:#f1c40f;border-color:#b7860b;transform:scale(1.06)}
+.rchip.hi,.rchip.win{background:#f1c40f;border-color:#b7860b;box-shadow:0 0 0 3px #f1c40f66,0 0 14px #f1c40faa}
 .rchip .dot,.rord .dot{width:12px;height:12px;border-radius:50%}
-.rnum{position:absolute;top:-8px;left:-8px;background:#2b1d0e;color:#f1c40f;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center}
+.rnum{position:absolute;top:-9px;left:-9px;z-index:1;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:900;background:#2b1d0e;color:#f1c40f;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center}
 .rorder{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
 .rord{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:9px;background:#fff7e0;font-weight:700}
 .rord.first{background:#f1c40f}
@@ -199,6 +199,19 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
 #act .desc{width:100%;text-align:center;font-size:13px;line-height:1.45;color:#f3ead2;background:#ffffff10;border-radius:10px;padding:5px 10px;max-width:340px;margin:0 auto}
 #act .desc b{color:var(--gold);margin-right:4px}
 #act .desc small{opacity:.8;font-size:11.5px}
+/* 가로로 낮은 화면: 손패를 줄이고 정보 줄은 자리 칸으로, 버튼 창은 테이블 오른쪽 아래 */
+@media (orientation:landscape) and (max-height:560px){
+  :root{--cw:clamp(40px,min(8vw,16vh),84px)}
+  #mebar{display:none}
+  #me{height:calc(var(--cw)*1.45 + 26px);padding:2px 6px 4px}
+  #hand{padding-top:8px}
+  #act{position:fixed;left:calc(6px + env(safe-area-inset-left));right:auto;bottom:calc(6px + env(safe-area-inset-bottom));top:auto;transform:none;margin:0;width:calc(max(150px,22vw) - 12px);max-width:none;padding:6px 8px;gap:5px;background:#0b1626}
+  #act .btn.gold{width:100%}
+  #act .desc{font-size:12px;padding:4px 8px}#act .q{font-size:22px}
+  .bid{min-width:38px;height:38px;font-size:16px}
+  #phase{font-size:19px;min-height:18px;padding-top:2px;padding-bottom:2px}
+  #table{margin:4px 6px}
+}
 </style>
 </head>
 <body>
@@ -227,7 +240,7 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   <div class="tog"><div>라운드 구성</div><select id="sRounds"></select></div>
   <div class="tog"><div>진행 속도</div><div class="seg" id="sSpeed"><button data-v="slow">느림</button><button data-v="normal">보통</button><button data-v="fast">빠름</button></div></div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="sRulesBtn" style="color:#2b1d0e;border-color:#b89b5e">📖 규칙 보기</button><button class="btn gold" id="sStart">⚓ 출항!</button></div>
-  <div class="ver">v1.1 · 2026-11-29</div>
+  <div class="ver">v1.2 · 2026-11-29</div>
 </div></div>
 
 <div id="roulette" class="ov"><div class="panel"><h2>🎯 차례 정하기</h2><div class="rchips"></div><div class="rorder"></div><div class="rmsg"></div><div class="rbtn"></div></div></div>
@@ -921,11 +934,14 @@ function fitTrick() {
   const T = $('#table'); if (!T || !G.players || !G.players.length) return;
   const n = handsCount(), W = T.clientWidth - 40;
   const oh = $('#order').offsetHeight || 0;
-  const H = T.clientHeight - oh - 20 - 64 - 96; // 순서 줄, 안내 문구, 아래 버튼 자리
+  const short = matchMedia('(orientation:landscape) and (max-height:560px)').matches;
+  const H = T.clientHeight - oh - 20 - (short ? 36 : 64) - (short ? 8 : 96); // 순서 줄, 안내 문구, 아래 버튼 자리(가로는 버튼 창이 오른쪽)
   const sz = [1, 2, 3].map(rows => { const per = Math.ceil(n / rows); return Math.min((W - (per - 1) * 6) / per, (H / rows - 26 - 6 * (rows - 1)) / 1.45, 124); });
   const top = Math.max(...sz);
   // 한 줄로 놓을 수 있으면 한 줄을 우선
-  let best = Math.max(40, sz.find(v => v >= top * .6));
+  let best = sz.find(v => v >= top * .6);
+  if (!(best > 0)) best = top;
+  best = Math.max(34, best || 34);
   T.style.setProperty('--tw', Math.floor(best) + 'px');
 }
 addEventListener('resize', () => { layoutHand(); fitTrick(); });
@@ -1079,7 +1095,7 @@ async function rouletteOrder(list, gid) {
     await sleep(45 + Math.pow(st / total, 3) * 330); chk(gid);
   }
   SFX.ding();
-  gsap.fromTo(els[first], { scale: 1.5 }, { scale: 1.12, duration: .5, ease: 'elastic.out(2,.4)' });
+  els[first].classList.add('win'); gsap.fromTo(els[first], { scale: 1.25 }, { scale: 1, duration: .5, ease: 'elastic.out(2,.4)' });
   await sleep(600); chk(gid);
   const rest = shuffle(list.map((_, i) => i).filter(i => i !== first));
   const order = [first, ...rest].map(i => list[i]);
