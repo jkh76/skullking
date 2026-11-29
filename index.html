@@ -229,6 +229,11 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
 .bid small{font-size:9px;font-weight:700;color:#1e8449;margin-top:1px;letter-spacing:-.3px}
 .bid.on small{color:#7b5800}
 #act .desc .pos{color:#7dffa8;font-weight:800}#act .desc .neg{color:#ff8a80;font-weight:800}
+/* 설정 화면: 좁으면 버튼 묶음이 다음 줄 오른쪽으로 내려가게 */
+.tog{flex-wrap:wrap;row-gap:6px}
+.tog > div:first-child{flex:1 1 150px;min-width:0}
+.tog > .seg,.tog > select,.tog > .sw{margin-left:auto;flex:none}
+.seg button{padding:7px 11px}
 </style>
 </head>
 <body>
@@ -257,7 +262,7 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   <div class="tog"><div>라운드 구성</div><select id="sRounds"></select></div>
   <div class="tog"><div>진행 속도</div><div class="seg" id="sSpeed"><button data-v="slow">느림</button><button data-v="normal">보통</button><button data-v="fast">빠름</button></div></div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="sRulesBtn" style="color:#2b1d0e;border-color:#b89b5e">📖 규칙 보기</button><button class="btn gold" id="sStart">⚓ 출항!</button></div>
-  <div class="ver">v1.6 · 2026-11-29</div>
+  <div class="ver">v1.7 · 2026-11-29</div>
 </div></div>
 
 <div id="roulette" class="ov"><div class="panel"><h2>🎯 차례 정하기</h2><div class="rchips"></div><div class="rorder"></div><div class="rmsg"></div><div class="rbtn"></div></div></div>
