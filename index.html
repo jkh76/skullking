@@ -223,6 +223,12 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   .seat .st .bw i{margin:0}
   .seat .st .sc{font-size:10.5px;letter-spacing:-.4px}
 }
+#hand .card.newcard{transform:translateY(-12px);box-shadow:0 0 0 3px #2e86c1,0 0 18px #5dade2;animation:newpulse 1s ease-in-out 3}
+@keyframes newpulse{50%{box-shadow:0 0 0 3px #85c1e9,0 0 26px #aed6f1}}
+.bid{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.bid small{font-size:9px;font-weight:700;color:#1e8449;margin-top:1px;letter-spacing:-.3px}
+.bid.on small{color:#7b5800}
+#act .desc .pos{color:#7dffa8;font-weight:800}#act .desc .neg{color:#ff8a80;font-weight:800}
 </style>
 </head>
 <body>
@@ -251,7 +257,7 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   <div class="tog"><div>라운드 구성</div><select id="sRounds"></select></div>
   <div class="tog"><div>진행 속도</div><div class="seg" id="sSpeed"><button data-v="slow">느림</button><button data-v="normal">보통</button><button data-v="fast">빠름</button></div></div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="sRulesBtn" style="color:#2b1d0e;border-color:#b89b5e">📖 규칙 보기</button><button class="btn gold" id="sStart">⚓ 출항!</button></div>
-  <div class="ver">v1.5 · 2026-11-29</div>
+  <div class="ver">v1.6 · 2026-11-29</div>
 </div></div>
 
 <div id="roulette" class="ov"><div class="panel"><h2>🎯 차례 정하기</h2><div class="rchips"></div><div class="rorder"></div><div class="rmsg"></div><div class="rbtn"></div></div></div>
@@ -1251,16 +1257,30 @@ async function biddingPhase(gid) {
   phase(`비딩 합계 ${sum} / 트릭 ${G.n}개 — ${sum > G.n ? '치열한 싸움!' : sum < G.n ? '다들 몸을 사리네요' : '딱 맞아요'}`);
   await wait(1100); chk(gid);
 }
+// 비딩별로 얻고 잃는 점수 안내
+function bidOutcome(b) {
+  const n = G.n;
+  if (G.o.scoring === 'rascal') {
+    const c = G.o.cannon ? `<br><small>💣 캐논볼을 고르면 정확히 맞혀야 +${15 * n}, 틀리면 0</small>` : '';
+    return `<b>🎯 ${b}</b> 정확히 맞히면 <span class="pos">+${10 * n}</span> · 1 차이 <span class="pos">+${5 * n}</span> · 2 이상 차이 0<br><small>보너스도 같은 비율(전부·절반·없음)</small>${c}`;
+  }
+  if (b === 0) return `<b>🎯 0</b> 한 트릭도 안 가져가면 <span class="pos">+${10 * n}</span><br>1트릭이라도 가져가면 <span class="neg">-${10 * n}</span>`;
+  const maxDiff = Math.max(b, n - b);
+  return `<b>🎯 ${b}</b> 정확히 ${b}트릭이면 <span class="pos">+${20 * b}</span> (+보너스)<br>틀리면 1트릭 차이마다 <span class="neg">-10</span> · 최대 <span class="neg">-${10 * maxDiff}</span>`;
+}
 function bidUI(p, gid) {
   return new Promise(res => {
     let pick = null;
     const act = $('#act');
     const draw = () => {
       act.innerHTML = `<div class="q">🎯 몇 트릭을 이길까요?</div>`;
+      const classic = G.o.scoring !== 'rascal';
       for (let b = 0; b <= G.n; b++) {
-        const e = document.createElement('button'); e.className = 'btn bid' + (pick === b ? ' on' : ''); e.textContent = b;
+        const e = document.createElement('button'); e.className = 'btn bid' + (pick === b ? ' on' : '');
+        e.innerHTML = classic ? `${b}<small>+${b ? 20 * b : 10 * G.n}</small>` : `${b}`;
         e.onclick = () => { SFX.tick(); pick = b; draw(); }; act.appendChild(e);
       }
+      if (pick != null) { const d = document.createElement('div'); d.className = 'desc'; d.innerHTML = bidOutcome(pick); act.appendChild(d); }
       const ok = document.createElement('button'); ok.className = 'btn gold'; ok.textContent = pick == null ? '숫자를 고르세요' : `${pick} 확정`; ok.disabled = pick == null;
       ok.onclick = () => { if (G.gid !== gid) return; SFX.click(); act.innerHTML = ''; res(pick); };
       act.appendChild(ok);
@@ -1511,8 +1531,16 @@ async function ability(pid, card, next, gid) {
       });
     chk(gid);
     p.hand = sortHand(p.hand.filter(c => !picks.has(c.id)));
-    if (isMulti()) G.viewer = null;
-    render(); return next;
+    const kept = drawn.filter(c => !picks.has(c.id));
+    render();
+    // 새로 들어온 카드 표시
+    if (kept.length) {
+      toast(`🎴 새로 받은 카드: ${kept.map(c => cardName(c)).join(', ')}`, 3000);
+      kept.forEach(c => { const e = $(`#hand .card[data-id="${c.id}"]`); if (e) { e.classList.add('newcard'); setTimeout(() => e.classList.remove('newcard'), 3200); } });
+    } else toast('🎴 뽑은 카드를 모두 버렸어요');
+    await wait(1600); chk(gid);
+    if (isMulti()) { G.viewer = null; render(); }
+    return next;
   }
   return next;
 }
