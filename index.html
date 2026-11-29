@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1626">
+<title>스컬킹</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--cw:clamp(50px,min(14.5vw,15vh),104px);--tw:clamp(42px,min(11vw,14vh),116px);--gold:#f1c40f;--ink:#2b1d0e;--paper:#f7ecd0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1626;color:#f3ead2;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer}
+#app{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "table" "me" "seats";
+  background:radial-gradient(ellipse at 50% 120%,#1c3d5e 0%,#0b1626 60%),#0b1626;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{grid-area:top;display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#081120,#0d1a2e);border-bottom:1px solid #c9a22755}
+.brand{font-weight:900;letter-spacing:1px;color:var(--gold);white-space:nowrap;font-size:16px}
+#rinfo{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#lead{margin-left:auto;flex:none;font-size:12px;display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;background:#ffffff14;white-space:nowrap}
+#lead .dot{width:12px;height:12px;border-radius:50%;border:1px solid #fff8}
+.tbtns{display:flex;gap:4px;flex:none}
+.tbtns button{background:#ffffff12;border:1px solid #ffffff22;color:#fff;border-radius:9px;width:34px;height:32px;font-size:16px;padding:0}
+#seats{grid-area:seats;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:2px 6px 6px}
+.seat .ic{display:none;font-size:10px;margin-left:auto;padding-right:20px;flex:none}.seat .ic:empty{padding:0}
+.seat{position:relative;min-width:92px;max-width:150px;flex:1 1 92px;padding:4px 7px 5px;border-radius:12px;background:#0f2238cc;border:2px solid #ffffff18;font-size:12px;line-height:1.35;transition:border-color .2s,box-shadow .2s}
+.seat .nm{display:flex;align-items:center;gap:4px;font-weight:800;white-space:nowrap;overflow:hidden}
+.seat .nm b{overflow:hidden;text-overflow:ellipsis}
+.seat .ord{width:19px;height:19px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 0 0 2px #0006}
+.seat .ord:empty{width:10px;height:10px}
+.seat .st{display:flex;justify-content:space-between;gap:4px;opacity:.95;white-space:nowrap}
+.seat .bw{font-weight:700}
+.seat .bw.ok{color:#7dffa8}.seat .bw.over{color:#ff8a80}
+.seat .sc{color:var(--gold);font-weight:800}
+.seat .bd{display:flex;gap:3px;flex-wrap:wrap;font-size:11px;min-height:0}
+.seat .bd span{background:#ffffff1a;border-radius:6px;padding:0 4px}
+.seat .cnt{position:absolute;right:6px;top:4px;font-size:10px;opacity:.75}
+.seat.turn{border-color:var(--gold);box-shadow:0 0 0 2px #f1c40f55,0 0 16px #f1c40f66}
+.seat.lead::after{content:"⚓";position:absolute;left:-6px;top:-8px;font-size:14px}
+.seat.ghost{background:#1d1d2acc;border-style:dashed}
+.seat.me{background:#1a3350cc}
+#table{grid-area:table;position:relative;margin:6px 8px;border-radius:28px;min-height:0;
+  background:radial-gradient(ellipse at 50% 40%,#1f6b5c 0%,#124338 55%,#0b2a24 100%);
+  box-shadow:inset 0 0 0 7px #5b3a1e,inset 0 0 0 9px #c9a22766,inset 0 0 40px #000a,0 8px 20px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#order{position:relative;flex:none;margin:10px auto 0;display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;max-width:94%;font-size:12px;background:#0007;padding:4px 10px;border-radius:16px;z-index:2}
+#order:empty{display:none}
+#order .ol{opacity:.75;margin-right:3px;white-space:nowrap}
+#order .oi{display:flex;align-items:center;gap:3px;white-space:nowrap;padding:1px 5px 1px 2px;border-radius:12px;transition:background .2s}
+#order .oi i{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+#order .oi.now{background:var(--gold);color:#2b1d0e;font-weight:800}
+#order .oi.done{opacity:.45}
+#order .oa{opacity:.5;font-size:11px}
+#trick{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px;padding:10px 16px;max-width:100%}
+.slot{display:flex;flex-direction:column;align-items:center;gap:3px}
+.slot .who{font-size:11px;font-weight:700;background:#0008;padding:1px 7px;border-radius:9px;max-width:calc(var(--tw) + 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:2px solid transparent}
+.slot .card{width:var(--tw)}
+.slot.win .card{box-shadow:0 0 0 3px var(--gold),0 0 26px #f1c40fcc}
+.slot.win .who{background:var(--gold);color:#2b1d0e}
+#trick.whiten .slot .card.num svg{filter:grayscale(1) brightness(1.12) contrast(.9)}
+#trick.whiten .slot .card:not(.num):not(.whale) {opacity:.35;filter:grayscale(1)}
+#phase{margin-bottom:auto;min-height:22px;box-sizing:border-box;width:100%;padding-left:calc(var(--tw)*.72 + 26px)!important;padding-right:calc(var(--tw)*.72 + 26px)!important;font-size:14px;font-weight:700;text-align:center;padding:4px 14px;text-shadow:0 1px 3px #000}
+#deck{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:calc(var(--tw)*.72);text-align:center;font-size:11px;opacity:.95}
+#deck{transition:opacity .4s}#deck.hide{opacity:0;pointer-events:none}
+#deck.hide ~ #phase{padding-left:14px!important;padding-right:14px!important}
+#deck .cardback{width:100%;filter:drop-shadow(0 3px 2px #0009)}
+#deck span{display:block;margin-top:2px}
+#toast{position:absolute;top:44px;left:50%;background:#000c;border:1px solid #c9a22788;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;z-index:5;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#banner{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;z-index:6}
+#banner div{font-size:clamp(26px,7vw,54px);font-weight:900;color:#fff;text-shadow:0 0 18px #000,0 3px 0 #0008;padding:10px 26px;border-radius:20px;text-align:center}
+#me{grid-area:me;padding:2px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:calc(var(--cw)*1.45 + 54px)}
+#mebar{font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;min-height:20px}
+#mebar b{color:var(--gold)}
+#mebar .tag{background:#ffffff1a;border-radius:8px;padding:1px 7px}
+#act{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:0}
+#act:empty{display:none}
+#act .q{font-weight:800;font-size:14px;width:100%;text-align:center}
+#hand{display:flex;justify-content:center;align-items:flex-end;padding:14px 4px 0;width:100%;min-height:calc(var(--cw)*1.45 + 14px)}
+#hand .card{width:var(--cw);flex:none;cursor:pointer}
+#hand .card.dim{filter:grayscale(.75) brightness(.55);cursor:not-allowed}
+#hand .card.sel{transform:translateY(-16px)}
+#hand .hidden{opacity:.7;font-size:13px;padding:20px;text-align:center}
+.card{position:relative;aspect-ratio:100/145;border-radius:8%;box-shadow:0 2px 5px #0009;transition:transform .15s,filter .2s;background:#0000}
+.card svg{width:100%;height:100%;display:block;border-radius:8%}
+.card .badge{position:absolute;left:50%;top:-9px;z-index:2;transform:translateX(-50%);font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;white-space:nowrap;background:#fff;color:#222;box-shadow:0 1px 3px #0008}
+.card .badge.pir{background:#c0392b;color:#fff}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;background:#e9dcb8;color:#2b1d0e;box-shadow:0 3px 0 #a88f55}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a88f55}
+.btn.gold{background:linear-gradient(#ffe082,#f1c40f);color:#3b2600;box-shadow:0 3px 0 #a67c00}
+.btn.red{background:#c0392b;color:#fff;box-shadow:0 3px 0 #7b241c}
+.btn.blue{background:#2e86c1;color:#fff;box-shadow:0 3px 0 #1b4f72}
+.btn.ghost{background:#ffffff1c;color:#fff;box-shadow:none;border:1px solid #ffffff33}
+.btn:disabled{opacity:.4;cursor:default}
+.bid{min-width:44px;height:44px;padding:0;font-size:18px}
+.bid.on{background:linear-gradient(#ffe082,#f1c40f);outline:3px solid #fff}
+.ov{position:fixed;inset:0;display:none;place-items:center;background:#000b;z-index:50;padding:12px}
+.ov.show{display:grid}
+.panel{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 16px 18px;width:min(560px,96vw);max-height:92dvh;overflow:auto;box-shadow:0 10px 40px #000c;border:3px solid #c9a227}
+.panel h2{margin:0 0 10px;font-size:20px;text-align:center}
+.panel h3{margin:14px 0 6px;font-size:15px;border-bottom:1px solid #c9a22788;padding-bottom:3px}
+.center{text-align:center}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border-radius:10px;overflow:hidden;border:2px solid #b89b5e}
+.seg button{border:none;background:#efe3c3;padding:7px 12px;white-space:nowrap;font-weight:700;color:#5a4520}
+.seg button.on{background:#2b1d0e;color:#f1c40f}
+.seatrow{display:flex;gap:6px;align-items:center;margin:4px 0}
+.seatrow .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.seatrow input{flex:1;min-width:0;padding:7px 9px;border-radius:9px;border:1px solid #b89b5e;font:inherit;background:#fffaf0}
+.seatrow select{padding:7px;border-radius:9px;border:1px solid #b89b5e;font:inherit;background:#fffaf0}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dashed #c9a22766}
+.tog small{display:block;opacity:.7;font-size:12px}
+.sw{position:relative;width:48px;height:28px;flex:none;border-radius:14px;background:#bbb;border:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px #0006}
+.sw.on{background:#27ae60}.sw.on::after{left:23px}
+.note{font-size:12px;opacity:.8;margin-top:4px}
+.ver{font-size:11px;opacity:.55;text-align:center;margin-top:10px}
+table.sc{width:100%;border-collapse:collapse;font-size:13px}
+table.sc th,table.sc td{padding:5px 4px;text-align:center;border-bottom:1px solid #c9a22755}
+table.sc th{background:#2b1d0e;color:#f1c40f;font-size:12px;position:sticky;top:0}
+table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
+.pos{color:#1e8449;font-weight:800}.neg{color:#c0392b;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.chips span{font-size:11px;background:#2b1d0e14;border-radius:6px;padding:0 4px}
+#roulette .panel{text-align:center}
+.rchips{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:8px;margin:8px 0}
+.rchip{position:relative;padding:10px 6px;border-radius:12px;background:#fff7e0;border:2px solid #d6c08a;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+.rchip.hi{background:#f1c40f;border-color:#b7860b;transform:scale(1.06)}
+.rchip .dot,.rord .dot{width:12px;height:12px;border-radius:50%}
+.rnum{position:absolute;top:-8px;left:-8px;background:#2b1d0e;color:#f1c40f;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center}
+.rorder{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+.rord{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:9px;background:#fff7e0;font-weight:700}
+.rord.first{background:#f1c40f}
+.rord .num{font-weight:900;width:18px}
+.rmsg{font-size:18px;font-weight:900;margin:8px 0;min-height:24px}
+.cardgrid{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.cardgrid .card{width:58px;cursor:pointer}
+.cardgrid .card.pick{outline:3px solid #c0392b;transform:translateY(-6px)}
+.cardgrid .card.new{box-shadow:0 0 0 3px #2e86c1}
+#curtain .panel{text-align:center}
+.pbig{font-size:22px;font-weight:900;margin:6px 0 2px}
+.rules{font-size:14px;line-height:1.6}
+.rules p{margin:6px 0}
+.rules ul{margin:4px 0;padding-left:20px}
+.float{position:fixed;z-index:40;pointer-events:none;font-weight:900;font-size:14px;color:#ffe082;text-shadow:0 2px 4px #000,0 0 8px #000;white-space:nowrap}
+.flying{position:fixed;z-index:45;pointer-events:none}
+.glint{animation:glint .9s ease}
+@keyframes glint{0%{filter:brightness(1)}35%{filter:brightness(1.6) drop-shadow(0 0 8px #fff)}100%{filter:brightness(1)}}
+/* 가로로 낮은 화면: 왼쪽에 자리, 오른쪽에 테이블 */
+@media (orientation:landscape) and (max-height:560px){
+  #app{grid-template-columns:minmax(150px,22vw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "seats table" "seats me"}
+  #seats{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;overflow:auto;padding:6px;min-height:0;gap:4px}
+  .seat{flex:none;max-width:none;min-width:0;padding:2px 7px 3px;font-size:11.5px;line-height:1.3}
+  .seat .bd span.lv{display:none}
+  #hand{padding-top:10px}
+  #me{min-height:calc(var(--cw)*1.45 + 30px);padding-bottom:4px}
+  :root{--cw:clamp(44px,min(9vw,19vh),90px);--tw:clamp(38px,min(7.5vw,16vh),76px)}
+  #top{padding:3px 10px}.tbtns button{height:28px}
+}
+@media (orientation:portrait) and (max-width:480px){
+  .seat{min-width:0;flex-basis:30%;font-size:11px;padding:3px 6px 4px}
+  :root{--tw:clamp(44px,min(19vw,11vh),110px)}
+  .brand .bt{display:none}#rinfo{font-size:11.5px}#top{gap:6px;padding:6px 6px}
+  .tbtns button{width:30px;height:30px;font-size:14px}#lead{font-size:11px;padding:3px 7px}
+}
+/* 해적 테마 제목 글꼴 (동해 독도체) */
+.brand,.panel h2,#banner div,.pbig,.rmsg,#act .q,.btn.gold,#phase,.rchip,.rord{font-family:"East Sea Dokdo",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:.5px}
+.brand{font-size:26px;line-height:1}
+.panel h2{font-size:34px;line-height:1.1;margin-bottom:6px}
+#banner div{font-size:clamp(44px,11vw,90px);line-height:1}
+.pbig{font-size:36px}.rmsg{font-size:32px}
+#act .q{font-size:26px;line-height:1.1}
+.btn.gold{font-size:24px;padding:4px 18px 6px}
+#phase{font-size:23px;line-height:1.15}
+.rchip{font-size:24px;padding:6px}.rord{font-size:22px;padding:2px 8px}
+@media (orientation:portrait) and (max-width:480px){.brand{font-size:24px}#phase{font-size:21px}#order{font-size:11px;gap:2px;padding:3px 8px}#order .ol{display:none}#order .oi i{width:15px;height:15px}}
+@media (orientation:landscape) and (max-height:560px){#order{margin-top:6px;font-size:11px;padding:2px 8px}#order .ol{display:none}#trick{padding:4px 12px}}
+/* 테이블 크기 고정: 아래 영역 높이 고정, 버튼 줄은 손패 위에 떠서 표시 */
+#me{position:relative;height:calc(var(--cw)*1.45 + 50px);min-height:0!important}
+#mebar{height:22px;flex-wrap:nowrap;overflow:hidden;flex:none}
+#act{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:8px;z-index:8;background:#0b1626ee;border:1px solid #c9a22788;border-radius:16px;padding:8px 10px;box-shadow:0 6px 20px #000b;width:max-content;max-width:96vw}
+.seat .nm{height:20px}.seat .st{height:17px;line-height:17px;overflow:hidden}.seat .bd{height:17px;min-height:17px;flex-wrap:nowrap;overflow:hidden}
+#deck{top:calc(50% + 14px)}
+@media (orientation:portrait) and (max-width:480px){
+  #seats{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:4px}
+  .seat{min-width:0;max-width:none;padding:2px 5px 3px}.seat .nm{gap:3px}.seat .ord{width:17px;height:17px;font-size:10px}
+  .seat .bd{display:none}.seat .ic{display:inline}.seat .cnt{right:4px;top:3px;font-size:9px}.seat .nm b{font-size:11.5px}
+  .seat .st{font-size:10.5px}.seat .sc{font-size:11px}
+}
+/* 규칙 보기도 해적 글꼴 */
+#sRulesBtn,.rules{font-family:"East Sea Dokdo",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400}
+#sRulesBtn{font-size:24px;padding:4px 18px 6px}
+.rules{font-size:21px;line-height:1.35;letter-spacing:.3px}
+.rules b{font-weight:400;color:#8e1b1b;font-size:1.12em}
+.rules li{margin:1px 0}
+#act .desc{width:100%;text-align:center;font-size:13px;line-height:1.45;color:#f3ead2;background:#ffffff10;border-radius:10px;padding:5px 10px;max-width:340px;margin:0 auto}
+#act .desc b{color:var(--gold);margin-right:4px}
+#act .desc small{opacity:.8;font-size:11.5px}
+</style>
+</head>
+<body>
+<div id="svgdefs"></div>
+<div id="app">
+  <header id="top"><div class="brand">☠<span class="bt"> 스컬킹</span></div><div id="rinfo"></div><div id="lead"></div>
+    <div class="tbtns"><button id="bScore" title="점수표">📊</button><button id="bRules" title="규칙">📖</button><button id="bSound" title="소리">🔊</button><button id="bMenu" title="처음으로">☰</button></div></header>
+  <section id="seats"></section>
+  <main id="table"><div id="order"></div><div id="deck"></div><div id="trick"></div><div id="phase"></div><div id="toast"></div><div id="banner"><div></div></div></main>
+  <footer id="me"><div id="mebar"></div><div id="act"></div><div id="hand"></div></footer>
+</div>
+
+<div id="setup" class="ov"><div class="panel">
+  <h2>☠ 스컬킹 ☠</h2>
+  <h3>인원</h3><div class="row" id="sCount"></div>
+  <h3>모드</h3><div class="seg" id="sMode"><button data-v="ai">AI + 사람</button><button data-v="human">사람끼리</button></div>
+  <div class="note" id="sModeNote"></div>
+  <h3>플레이어</h3><div id="sSeats"></div>
+  <h3>규칙</h3>
+  <div class="tog"><div>🐙 크라켄<small>이 카드가 나온 트릭은 사라짐</small></div><button class="sw" data-k="kraken"></button></div>
+  <div class="tog"><div>🐋 흰고래<small>특수 카드 무력화, 숫자만 비교</small></div><button class="sw" data-k="whale"></button></div>
+  <div class="tog"><div>💰 전리품<small>낸 사람과 가져간 사람이 동맹, 둘 다 성공 시 +20</small></div><button class="sw" data-k="loot"></button></div>
+  <div class="tog"><div>🏴‍☠️ 해적 능력<small>이름 있는 해적으로 이기면 능력 발동</small></div><button class="sw" data-k="abilities"></button></div>
+  <div class="tog"><div>점수 방식<small id="sScoreNote"></small></div><div class="seg" id="sScoring"><button data-v="classic">스컬킹</button><button data-v="rascal">라스칼</button></div></div>
+  <div class="tog" id="cannonRow"><div>💣 캐논볼 / 그레이프샷<small>라스칼 방식에서 비딩 뒤 승부수 선택</small></div><button class="sw" data-k="cannon"></button></div>
+  <div class="tog"><div>라운드 구성</div><select id="sRounds"></select></div>
+  <div class="tog"><div>진행 속도</div><div class="seg" id="sSpeed"><button data-v="slow">느림</button><button data-v="normal">보통</button><button data-v="fast">빠름</button></div></div>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="sRulesBtn" style="color:#2b1d0e;border-color:#b89b5e">📖 규칙 보기</button><button class="btn gold" id="sStart">⚓ 출항!</button></div>
+  <div class="ver">v1.1 · 2026-11-29</div>
+</div></div>
+
+<div id="roulette" class="ov"><div class="panel"><h2>🎯 차례 정하기</h2><div class="rchips"></div><div class="rorder"></div><div class="rmsg"></div><div class="rbtn"></div></div></div>
+<div id="curtain" class="ov"><div class="panel"><div id="cIcon" style="font-size:40px">🙈</div><div class="pbig" id="cName"></div><div id="cText" style="margin:6px 0 14px"></div><button class="btn gold" id="cBtn">손패 보기</button></div></div>
+<div id="modal" class="ov"><div class="panel"><h2 id="mTitle"></h2><div id="mBody"></div><div class="row" id="mBtns" style="justify-content:center;margin-top:14px"></div></div></div>
+<div id="info" class="ov"><div class="panel"><h2 id="iTitle"></h2><div id="iBody"></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn gold" id="iClose">닫기</button></div></div></div>
+
+<script>
+// ================= 스컬킹 규칙 엔진 (화면과 분리) =================
+const SUITS = ['green', 'yellow', 'purple', 'black'];
+const SUIT_NAME = { green: '앵무새', yellow: '보물상자', purple: '보물지도', black: '해적기' };
+const PIRATES = [
+  { key: 'rosie', name: '로지 디레이니', short: '로지', ab: '다음 트릭 시작자 지정' },
+  { key: 'bendt', name: '벤트 더 밴딧', short: '벤트', ab: '덱에서 2장 뽑고 2장 버리기' },
+  { key: 'rascal', name: '라스칼 오브 로아탄', short: '라스칼', ab: '0·10·20점 걸기' },
+  { key: 'juanita', name: '후아니타 제이드', short: '후아니타', ab: '남은 덱 몰래 보기' },
+  { key: 'harry', name: '해리 더 자이언트', short: '해리', ab: '비딩 -1 / 그대로 / +1' },
+];
+const KIND_NAME = { pirate: '해적', tigress: '티그리스', sk: '스컬킹', mermaid: '인어', escape: '백기', loot: '전리품', kraken: '크라켄', whale: '흰고래' };
+const ROUND_SETS = {
+  basic: { name: '기본 (1→10장)', list: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+  even: { name: '짝수만 (2,2,4,4…10,10)', list: [2, 2, 4, 4, 6, 6, 8, 8, 10, 10] },
+  brawl: { name: '바로 난투 (6→10장)', list: [6, 7, 8, 9, 10] },
+  swift: { name: '짧은 전투 (5장×5)', list: [5, 5, 5, 5, 5] },
+  broadside: { name: '전면전 (10장×10)', list: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10] },
+  whirlpool: { name: '소용돌이 (9,9,7,7…1,1)', list: [9, 9, 7, 7, 5, 5, 3, 3, 1, 1] },
+  bedtime: { name: '자기 전 한 판 (1장×1)', list: [1] },
+};
+
+function makeDeck(o) {
+  const d = []; let id = 0;
+  for (const s of SUITS) for (let v = 1; v <= 14; v++) d.push({ id: id++, t: 'num', s, v });
+  PIRATES.forEach((p, i) => d.push({ id: id++, t: 'pirate', pi: i }));
+  d.push({ id: id++, t: 'tigress' });
+  d.push({ id: id++, t: 'sk' });
+  for (let i = 0; i < 2; i++) d.push({ id: id++, t: 'mermaid', mi: i });
+  for (let i = 0; i < 5; i++) d.push({ id: id++, t: 'escape' });
+  if (o.loot) for (let i = 0; i < 2; i++) d.push({ id: id++, t: 'loot' });
+  if (o.kraken) d.push({ id: id++, t: 'kraken' });
+  if (o.whale) d.push({ id: id++, t: 'whale' });
+  return d;
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
+function cardName(c, as) {
+  if (c.t === 'num') return `${SUIT_NAME[c.s]} ${c.v}`;
+  if (c.t === 'pirate') return PIRATES[c.pi].short;
+  if (c.t === 'tigress') return as ? `티그리스(${as === 'pirate' ? '해적' : '백기'})` : '티그리스';
+  return KIND_NAME[c.t];
+}
+const SORT_KEY = { escape: 0, loot: 1, tigress: 8, pirate: 7, mermaid: 6, sk: 9, kraken: 10, whale: 11 };
+function sortHand(h) {
+  const k = c => c.t === 'num' ? 100 + SUITS.indexOf(c.s) * 20 + c.v : (c.t === 'escape' || c.t === 'loot') ? SORT_KEY[c.t] : 200 + SORT_KEY[c.t] * 2 + (c.pi || 0) * .1;
+  return h.sort((a, b) => k(a) - k(b));
+}
+// 실제로 낸 카드의 효과 종류 (티그리스는 고른 모드)
+function kindOf(p) { const c = p.card; if (c.t === 'tigress') return p.as === 'pirate' ? 'pirate' : 'escape'; return c.t; }
+const escapeLike = k => k === 'escape' || k === 'loot';
+// 이번 트릭의 리드 무늬 (없거나 아직 안 정해지면 null)
+function leadSuitOf(plays) {
+  for (const p of plays) { const k = kindOf(p); if (escapeLike(k)) continue; return k === 'num' ? p.card.s : null; }
+  return null;
+}
+function legalMask(hand, plays) {
+  const ls = leadSuitOf(plays);
+  const has = ls && hand.some(c => c.t === 'num' && c.s === ls);
+  return hand.map(c => !has || c.t !== 'num' || c.s === ls);
+}
+// 괴물이 없을 때의 승자 (plays 안의 인덱스, 없으면 -1)
+function normalWinner(plays, idxs) {
+  if (!idxs.length) return -1;
+  const of = k => idxs.filter(i => kindOf(plays[i]) === k);
+  const mer = of('mermaid'), pir = of('pirate'), sk = of('sk');
+  if (mer.length && sk.length) return mer[0]; // 인어는 스컬킹을 잡음 (해적이 있어도 인어 승)
+  if (sk.length) return sk[0];
+  if (pir.length) return pir[0];
+  if (mer.length) return mer[0];
+  const nums = of('num');
+  const best = arr => arr.reduce((b, i) => b < 0 || plays[i].card.v > plays[b].card.v ? i : b, -1);
+  const blk = nums.filter(i => plays[i].card.s === 'black');
+  if (blk.length) return best(blk);
+  const ls = leadSuitOf(idxs.map(i => plays[i]));
+  if (ls) { const f = nums.filter(i => plays[i].card.s === ls); if (f.length) return best(f); }
+  return idxs[0];
+}
+function resolveTrick(plays) {
+  const ki = plays.findIndex(p => p.card.t === 'kraken'), wi = plays.findIndex(p => p.card.t === 'whale');
+  let active = null;
+  if (ki >= 0 && wi >= 0) active = ki > wi ? 'kraken' : 'whale'; else if (ki >= 0) active = 'kraken'; else if (wi >= 0) active = 'whale';
+  const rest = plays.map((_, i) => i).filter(i => i !== ki && i !== wi);
+  if (active === 'kraken') {
+    const w = normalWinner(plays, rest);
+    return { mode: 'kraken', winner: -1, would: w, next: w >= 0 ? plays[w].pid : plays[ki].pid, monster: ki, beaten: wi };
+  }
+  if (active === 'whale') {
+    const nums = rest.filter(i => plays[i].card.t === 'num');
+    if (!nums.length) return { mode: 'whale-void', winner: -1, next: plays[wi].pid, monster: wi, beaten: ki };
+    const w = nums.reduce((b, i) => b < 0 || plays[i].card.v > plays[b].card.v ? i : b, -1);
+    return { mode: 'whale', winner: w, next: plays[w].pid, monster: wi, beaten: ki };
+  }
+  const w = normalWinner(plays, rest);
+  return { mode: 'normal', winner: w, next: plays[w].pid };
+}
+// 트릭을 가져간 사람이 받는 보너스 후보 (비딩 성공 시에만 점수에 반영)
+function captureBonus(plays, res) {
+  const out = [];
+  if (res.winner < 0) return out;
+  for (const p of plays) if (p.card.t === 'num' && p.card.v === 14) out.push(p.card.s === 'black' ? { label: '검정 14', pts: 20 } : { label: `${SUIT_NAME[p.card.s]} 14`, pts: 10 });
+  if (res.mode !== 'normal') return out;
+  const wk = kindOf(plays[res.winner]);
+  const cnt = k => plays.filter(p => kindOf(p) === k).length;
+  if (wk === 'pirate') for (let i = 0; i < cnt('mermaid'); i++) out.push({ label: '해적이 인어 포획', pts: 20 });
+  if (wk === 'sk') for (let i = 0; i < cnt('pirate'); i++) out.push({ label: '스컬킹이 해적 포획', pts: 30 });
+  if (wk === 'mermaid' && cnt('sk')) out.push({ label: '인어가 스컬킹 포획', pts: 40 });
+  return out;
+}
+// 한 라운드 점수 계산. players: {bid,won,caps:[{pts}],rb,shot}
+function scoreRound(players, n, o, alliances) {
+  const exact = p => p.won === p.bid;
+  return players.map((p, idx) => {
+    const capSum = p.caps.reduce((s, c) => s + c.pts, 0);
+    let loot = 0;
+    for (const [a, b] of alliances) if ((a === idx || b === idx) && exact(players[a]) && exact(players[b])) loot += 20;
+    const diff = Math.abs(p.won - p.bid);
+    let base, bonus;
+    if (o.scoring === 'rascal') {
+      if (p.shot === 'cannon') { base = diff === 0 ? 15 * n : 0; bonus = diff === 0 ? capSum + loot : 0; }
+      else { base = diff === 0 ? 10 * n : diff === 1 ? 5 * n : 0; bonus = diff === 0 ? capSum + loot : diff === 1 ? Math.floor(capSum / 2) : 0; }
+    } else {
+      if (p.bid === 0) base = diff === 0 ? 10 * n : -10 * n;
+      else base = diff === 0 ? 20 * p.bid : -10 * diff;
+      bonus = diff === 0 ? capSum + loot : 0;
+    }
+    const bet = p.rb ? (diff === 0 ? p.rb : -p.rb) : 0;
+    return { base, bonus, bet, loot: diff === 0 ? loot : 0, total: base + bonus + bet };
+  });
+}
+function roundList(o, hands) {
+  const deckSize = 70 + (o.loot ? 2 : 0) + (o.kraken ? 1 : 0) + (o.whale ? 1 : 0);
+  const cap = Math.floor(deckSize / hands);
+  return ROUND_SETS[o.rounds].list.map(n => Math.min(n, cap));
+}
+
+// ================= AI =================
+function power(c, as) {
+  switch (c.t) {
+    case 'num': return c.s === 'black' ? 20 + c.v : c.v;
+    case 'escape': return 0; case 'loot': return .5; case 'kraken': return 1; case 'whale': return 1.5;
+    case 'tigress': return as === 'escape' ? 0 : 48;
+    case 'mermaid': return 40; case 'pirate': return 50; case 'sk': return 60;
+  }
+  return 0;
+}
+function winProb(c, np, n) {
+  const f = np <= 2 ? 1.1 : np <= 3 ? 1 : np <= 5 ? .85 : .72;
+  const g = n <= 2 ? 1.1 : 1;
+  switch (c.t) {
+    case 'sk': return .93;
+    case 'pirate': return Math.min(.95, .78 * f * g);
+    case 'tigress': return Math.min(.9, .72 * f * g);
+    case 'mermaid': return .52 * f;
+    case 'whale': return .12;
+    case 'num':
+      if (c.s === 'black') return c.v >= 10 ? Math.min(.9, (.35 + (c.v - 10) * .13) * f) : c.v >= 6 ? .14 * f : .05;
+      return c.v === 14 ? .33 * f * g : c.v === 13 ? .2 * f * g : c.v === 12 ? .09 * f : c.v === 11 ? .04 : 0;
+  }
+  return 0;
+}
+function expectedWins(hand, np, n) { return hand.reduce((s, c) => s + winProb(c, np, n), 0); }
+function aiBid(hand, np, n, diff) {
+  let b = Math.round(expectedWins(hand, np, n));
+  if (diff === 'easy') b += Math.floor(Math.random() * 3) - 1;
+  if (diff === 'hard') {
+    const esc = hand.filter(c => c.t === 'escape' || c.t === 'loot' || c.t === 'kraken').length;
+    const ev = expectedWins(hand, np, n);
+    if (b === 1 && ev < 1.2 && esc >= Math.ceil(n / 2)) b = 0; // 백기가 많으면 0을 노림
+  }
+  return Math.max(0, Math.min(n, b));
+}
+// unseen: 내 눈에 안 보인 카드 배열, others: 내 뒤에 낼 사람 수, cardsLeftOthers: 다른 사람 손패 총합
+function beatChance(c, as, plays, unseen, after, cardsInOthers) {
+  if (!after) return 0;
+  const test = { card: c, as, pid: 'me' };
+  const base = plays.concat([test]);
+  let beaters = 0;
+  for (const u of unseen) {
+    const opts = u.t === 'tigress' ? ['pirate'] : [undefined];
+    for (const a of opts) { const r = resolveTrick(base.concat([{ card: u, as: a, pid: 'x' }])); if (r.winner !== base.length - 1 && r.mode !== 'kraken') { beaters++; break; } }
+  }
+  if (!unseen.length) return 0;
+  const frac = Math.min(1, cardsInOthers / unseen.length);
+  // 뒤 사람 각각이 이길 카드를 가지고 있을 확률(대략)
+  const per = 1 - Math.pow(1 - beaters / unseen.length, Math.max(1, cardsInOthers / Math.max(1, after)) * frac);
+  return 1 - Math.pow(1 - per, after);
+}
+function aiChoose(ctx) {
+  // ctx: {hand, plays, bid, won, diff, after, unseen, cardsInOthers}
+  const { hand, plays, diff } = ctx;
+  const mask = legalMask(hand, plays);
+  const opts = [];
+  hand.forEach((c, i) => {
+    if (!mask[i]) return;
+    if (c.t === 'tigress') { opts.push({ i, as: 'pirate' }); opts.push({ i, as: 'escape' }); } else opts.push({ i });
+  });
+  for (const o of opts) {
+    const c = hand[o.i]; o.pw = power(c, o.as);
+    const r = resolveTrick(plays.concat([{ card: c, as: o.as, pid: 'me' }]));
+    o.wins = r.winner === plays.length && (r.mode === 'normal' || r.mode === 'whale');
+    o.kill = r.mode === 'kraken' || r.mode === 'whale-void';
+  }
+  if (diff === 'easy' && Math.random() < .22) return opts[Math.floor(Math.random() * opts.length)];
+  const need = ctx.bid - ctx.won;
+  const byPw = (a, b) => a.pw - b.pw;
+  if (need > 0) {
+    const w = opts.filter(o => o.wins).sort(byPw);
+    if (w.length) {
+      if (!ctx.after) return w[0];
+      if (diff === 'hard') {
+        const safe = w.find(o => beatChance(hand[o.i], o.as, plays, ctx.unseen, ctx.after, ctx.cardsInOthers) < .35);
+        if (safe) return safe;
+      }
+      const lvl = plays.length ? 12 : 21;
+      return w.find(o => o.pw >= lvl) || w[w.length - 1];
+    }
+    return opts.slice().sort(byPw)[0];
+  }
+  // 더 이기면 안 될 때
+  const lose = opts.filter(o => !o.wins).sort(byPw);
+  if (lose.length) {
+    if (!plays.length) return lose[0];
+    // 지는 카드 중 가장 센 카드를 버림 (크라켄은 아껴 둠)
+    const nonK = lose.filter(o => !o.kill);
+    return (nonK.length ? nonK : lose)[(nonK.length ? nonK : lose).length - 1];
+  }
+  const all = opts.slice().sort(byPw);
+  if (!ctx.after) return all[all.length - 1]; // 어차피 이기면 센 카드를 털기
+  return all[0];
+}
+// 어려움: 남은 카드를 무작위로 나눠 여러 번 미리 해 보고 가장 잘 맞는 비딩을 고름
+function aiBidSim(hand, others, n, np, pool, sims) {
+  const ev = expectedWins(hand, np, n);
+  const cands = [...new Set([Math.floor(ev) - 1, Math.floor(ev), Math.round(ev), Math.ceil(ev), Math.ceil(ev) + 1].map(b => Math.max(0, Math.min(n, b))))];
+  let best = Math.round(ev), bestScore = -1e9;
+  for (const b of cands) {
+    let sc = 0;
+    for (let s = 0; s < sims; s++) {
+      const d = shuffle(pool.slice());
+      const hs = [hand.slice()].concat(others.map(k => d.splice(0, k)));
+      const bids = hs.map((h, i) => i ? Math.round(expectedWins(h, np, n)) : b);
+      const won = hs.map(() => 0); let lead = Math.floor(Math.random() * hs.length);
+      for (let k = 0; k < n; k++) {
+        const plays = [];
+        for (let j = 0; j < hs.length; j++) {
+          const pid = (lead + j) % hs.length, h = hs[pid];
+          if (!h.length) continue;
+          const ch = aiChoose({ hand: h, plays, bid: bids[pid], won: won[pid], diff: 'normal', after: hs.length - 1 - j });
+          plays.push({ card: h.splice(ch.i, 1)[0], as: ch.as, pid });
+        }
+        const r = resolveTrick(plays); if (r.winner >= 0) won[plays[r.winner].pid]++; lead = r.next;
+      }
+      const diff = Math.abs(won[0] - b);
+      sc += diff === 0 ? (b === 0 ? 10 * n : 20 * b) : (b === 0 ? -10 * n : -10 * diff);
+    }
+    if (sc > bestScore) { bestScore = sc; best = b; }
+  }
+  return best;
+}
+function aiCannon(hand, np, n, bid, diff) {
+  if (diff !== 'hard') return 'grape';
+  const ev = expectedWins(hand, np, n);
+  return Math.abs(ev - bid) < .2 && Math.random() < .6 ? 'cannon' : 'grape';
+}
+
+if (typeof module !== 'undefined') module.exports = { SUITS, PIRATES, ROUND_SETS, makeDeck, shuffle, sortHand, kindOf, leadSuitOf, legalMask, resolveTrick, captureBonus, scoreRound, roundList, power, winProb, expectedWins, aiBid, aiBidSim, aiChoose, aiCannon, cardName };
+
+</script>
+<script>
+// ================= 카드 그림 (SVG) =================
+const ART = (() => {
+  const SUITC = { green: ['#1d6b43', '#35a86a', '#14502f'], yellow: ['#a87808', '#e7b52a', '#7a5600'], purple: ['#4d2585', '#8657c7', '#381a63'], black: ['#141414', '#454545', '#0b0b0b'] };
+  const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+${Object.entries(SUITC).map(([k, c]) => `<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient>`).join('')}
+<linearGradient id="g-pirate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0392b"/><stop offset="1" stop-color="#5c0f0a"/></linearGradient>
+<radialGradient id="g-sk" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#5b1d6e"/><stop offset=".6" stop-color="#2a0a36"/><stop offset="1" stop-color="#0c0212"/></radialGradient>
+<linearGradient id="g-mermaid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc4d6"/><stop offset="1" stop-color="#0b3d6b"/></linearGradient>
+<linearGradient id="g-escape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff1fb"/><stop offset=".62" stop-color="#f6f1e1"/><stop offset="1" stop-color="#d7cdb0"/></linearGradient>
+<linearGradient id="g-loot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a93a"/><stop offset="1" stop-color="#6b4610"/></linearGradient>
+<linearGradient id="g-kraken" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22385f"/><stop offset="1" stop-color="#050a16"/></linearGradient>
+<linearGradient id="g-whale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4eef8"/><stop offset=".55" stop-color="#7fb8d8"/><stop offset="1" stop-color="#2d6f9c"/></linearGradient>
+<linearGradient id="g-tig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d35400"/><stop offset="1" stop-color="#7a2a00"/></linearGradient>
+<linearGradient id="g-back" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3354"/><stop offset="1" stop-color="#0a1424"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset=".5" stop-color="#f1c40f"/><stop offset="1" stop-color="#b7860b"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3dc"/><stop offset="1" stop-color="#eedfb8"/></linearGradient>
+<pattern id="p-tiger" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="10" height="10" fill="#f39c12"/><rect width="3.5" height="10" fill="#1a1a1a"/></pattern>
+<pattern id="p-scale" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="6" fill="#17a589"/><path d="M0 6 Q4 0 8 6" fill="none" stroke="#0e6655" stroke-width="1"/></pattern>
+<pattern id="p-back" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="none"/><path d="M0 6H12" stroke="#c9a227" stroke-opacity=".14" stroke-width="1"/></pattern>
+<filter id="f-sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-opacity=".45"/></filter>
+</defs></svg>`;
+
+  // ---------- 무늬 아이콘 (100×100) ----------
+  const parrot = `<g filter="url(#f-sh)">
+<path d="M24 82 H82" stroke="#6d4320" stroke-width="6" stroke-linecap="round"/>
+<path d="M44 70 L30 97 L46 80 L44 99 L55 78 Z" fill="#1b6b3c"/>
+<path d="M44 74 L36 96" stroke="#c0392b" stroke-width="3"/>
+<ellipse cx="54" cy="56" rx="17" ry="24" fill="#2fa35a"/>
+<path d="M50 40 Q30 58 40 82 Q58 72 62 50 Z" fill="#1d7a43"/>
+<path d="M44 52 Q38 64 43 76" stroke="#f1c40f" stroke-width="2.4" fill="none"/>
+<circle cx="60" cy="29" r="15" fill="#3cc06a"/>
+<path d="M56 18 Q62 10 66 16" stroke="#e74c3c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="64" cy="29" r="8" fill="#fff"/><circle cx="65.5" cy="28.5" r="3.4" fill="#111"/><circle cx="66.5" cy="27.4" r="1" fill="#fff"/>
+<path d="M72 27 Q88 30 78 44 Q76 37 70 37 Z" fill="#f39c12"/><path d="M71 37 Q76 38 76 42" stroke="#a04000" stroke-width="1.4" fill="none"/>
+<path d="M50 80 v5 M58 80 v5" stroke="#f39c12" stroke-width="3" stroke-linecap="round"/></g>`;
+  const chest = `<g filter="url(#f-sh)">
+<circle cx="34" cy="34" r="6" fill="url(#g-gold)" stroke="#9a7208"/><circle cx="66" cy="31" r="6" fill="url(#g-gold)" stroke="#9a7208"/>
+<circle cx="50" cy="26" r="6.5" fill="url(#g-gold)" stroke="#9a7208"/><path d="M58 36 l5 -7 5 7 -5 6z" fill="#e74c3c" stroke="#922b21"/>
+<path d="M17 50 Q50 22 83 50 Z" fill="#9c6630" stroke="#5d3a17" stroke-width="2"/>
+<rect x="17" y="48" width="66" height="36" rx="3" fill="#8a5528" stroke="#5d3a17" stroke-width="2"/>
+<path d="M17 58 H83 M17 75 H83" stroke="#6b3f1a" stroke-width="1.2"/>
+<rect x="17" y="47" width="66" height="6" fill="url(#g-gold)" stroke="#9a7208"/>
+<rect x="27" y="36" width="6" height="48" fill="url(#g-gold)" stroke="#9a7208"/><rect x="67" y="36" width="6" height="48" fill="url(#g-gold)" stroke="#9a7208"/>
+<rect x="43" y="51" width="14" height="16" rx="2" fill="url(#g-gold)" stroke="#9a7208"/><circle cx="50" cy="57" r="2.4" fill="#3b2a10"/><path d="M50 58 v5" stroke="#3b2a10" stroke-width="2"/></g>`;
+  const map = `<g filter="url(#f-sh)">
+<path d="M14 22 L36 16 L62 22 L86 16 L86 82 L62 88 L36 82 L14 88 Z" fill="#f3e0b0" stroke="#9c7a40" stroke-width="2"/>
+<path d="M36 16 V82 M62 22 V88" stroke="#c9a96a" stroke-width="1.3"/>
+<path d="M22 62 Q28 50 38 56 Q46 64 52 54 Q58 44 66 50 Q74 56 78 46 Q76 66 62 70 Q50 76 40 70 Q30 74 22 62Z" fill="#a8d08d" stroke="#6f9a52" stroke-width="1.2"/>
+<path d="M24 76 Q38 62 50 66 T72 36" stroke="#8b2f2f" stroke-width="2.4" fill="none" stroke-dasharray="4 3.5"/>
+<path d="M68 31 l9 9 M77 31 l-9 9" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="28" cy="32" r="8" fill="#fff8e6" stroke="#9c7a40" stroke-width="1.4"/><path d="M28 24 L30.5 32 L28 40 L25.5 32Z" fill="#c0392b"/><path d="M20 32 L28 30 L36 32 L28 34Z" fill="#555"/></g>`;
+  const roger = `<g filter="url(#f-sh)">
+<rect x="18" y="10" width="4.5" height="84" rx="2" fill="#7b5233"/><circle cx="20.2" cy="10" r="4" fill="url(#g-gold)"/>
+<path d="M22.5 16 Q42 8 60 16 T88 16 L88 62 Q74 56 60 62 T22.5 64 Z" fill="#161616" stroke="#4a4a4a" stroke-width="1.5"/>
+<g fill="#f5f0e1"><path d="M34 52 L76 30" stroke="#f5f0e1" stroke-width="5" stroke-linecap="round"/><path d="M34 30 L76 52" stroke="#f5f0e1" stroke-width="5" stroke-linecap="round"/>
+<circle cx="33" cy="29" r="3.4"/><circle cx="35" cy="54" r="3.4"/><circle cx="77" cy="29" r="3.4"/><circle cx="76" cy="54" r="3.4"/>
+<path d="M44 38 Q44 22 55 22 Q66 22 66 38 Q66 43 61 45 V49 H49 V45 Q44 43 44 38Z"/></g>
+<ellipse cx="50.5" cy="35" rx="3.4" ry="3.8" fill="#161616"/><ellipse cx="59.5" cy="35" rx="3.4" ry="3.8" fill="#161616"/><path d="M55 39 l-1.8 3.4 h3.6z" fill="#161616"/>
+<path d="M51 45.5 v3.2 M54 45.5 v3.2 M57 45.5 v3.2 M60 45.5 v3.2" stroke="#161616" stroke-width="1"/></g>`;
+  const SUIT_ART = { green: parrot, yellow: chest, purple: map, black: roger };
+
+  // ---------- 인물 ----------
+  function pirateArt(v) {
+    const skin = v.skin || '#f0bf8a';
+    const hairBack = v.female ? `<path d="M30 46 Q24 86 38 94 L62 94 Q76 86 70 46 Z" fill="${v.hair}"/>` : '';
+    const hat = v.bandana
+      ? `<path d="M30 48 Q30 26 50 26 Q70 26 70 48 Q50 40 30 48Z" fill="${v.bandana}" stroke="#2b1a0f" stroke-width="1"/><path d="M68 42 L84 48 L78 56 L72 47 Z" fill="${v.bandana}" stroke="#2b1a0f" stroke-width="1"/><path d="M70 46 L80 62 L74 63 Z" fill="${v.bandana}" stroke="#2b1a0f" stroke-width="1"/>`
+      : `<path d="M14 46 Q28 18 50 16 Q72 18 86 46 Q68 36 50 38 Q32 36 14 46 Z" fill="${v.hat}" stroke="#111" stroke-width="1.2"/><path d="M22 40 Q50 30 78 40" stroke="url(#g-gold)" stroke-width="2.2" fill="none"/>
+      <g transform="translate(50 28)"><circle r="4.6" fill="#f5f0e1"/><ellipse cx="-1.7" cy="-.4" rx="1.2" ry="1.4" fill="#111"/><ellipse cx="1.7" cy="-.4" rx="1.2" ry="1.4" fill="#111"/><path d="M-5 5 L5 -1 M5 5 L-5 -1" stroke="#f5f0e1" stroke-width="1.4"/></g>`;
+    const feather = v.feather ? `<path d="M66 26 Q86 2 92 22 Q82 22 72 32 Z" fill="${v.feather}" stroke="#7b241c" stroke-width=".8"/><path d="M70 30 Q80 18 90 18" stroke="#7b241c" stroke-width=".8" fill="none"/>` : '';
+    const eyeL = v.patch ? `<path d="M30 45 L68 60" stroke="#111" stroke-width="1.8"/><ellipse cx="43" cy="53" rx="5.5" ry="4.6" fill="#111"/>` : `<ellipse cx="43" cy="53" rx="2.4" ry="2.8" fill="#222"/><path d="M38 47.5 Q43 45.5 47 47.5" stroke="#3b2414" stroke-width="1.4" fill="none"/>`;
+    const lash = v.female ? `<path d="M53.5 50.5 l-1.6 -1.6 M60.5 50.5 l1.6 -1.6" stroke="#222" stroke-width="1"/>` : '';
+    const beard = v.beard ? `<path d="M32 58 Q32 ${v.big ? 92 : 84} 50 ${v.big ? 92 : 86} Q68 ${v.big ? 92 : 84} 68 58 Q60 70 50 70 Q40 70 32 58Z" fill="${v.beardC}"/>` : '';
+    const must = (v.beard || v.must) ? `<path d="M39 67 Q45 62 50 65 Q55 62 61 67 Q55 66.5 50 68 Q45 66.5 39 67Z" fill="${v.beardC}"/>` : '';
+    const mouth = v.beard ? `<path d="M46 72 Q50 74.5 54 72" stroke="#5a1f12" stroke-width="1.6" fill="none"/>` : `<path d="M44 70 Q50 ${v.smirk ? 73 : 75} 56 ${v.smirk ? 68 : 70}" stroke="#8e2c1a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    const lips = v.female ? `<path d="M45.5 70.5 Q50 74.5 54.5 70.5 Q50 72 45.5 70.5Z" fill="#c0392b"/>` : '';
+    const ear = v.earring !== false ? `<circle cx="32" cy="64" r="2.8" fill="none" stroke="url(#g-gold)" stroke-width="1.6"/>` : '';
+    return `<g filter="url(#f-sh)" ${v.big ? 'transform="translate(50 56) scale(1.07) translate(-50 -56)"' : ''}>
+<g stroke-linecap="round"><path d="M14 92 L84 18" stroke="#cfd8dc" stroke-width="3.4"/><path d="M86 92 L16 18" stroke="#cfd8dc" stroke-width="3.4"/>
+<path d="M10 86 l10 10 M90 86 l-10 10" stroke="url(#g-gold)" stroke-width="4"/></g>
+${hairBack}
+<path d="M16 100 Q18 84 36 81 L50 92 L64 81 Q82 84 84 100Z" fill="${v.coat || '#3b2a20'}"/><path d="M40 82 L50 92 L60 82 Z" fill="#f2efe6"/>
+<ellipse cx="50" cy="57" rx="17.5" ry="20" fill="${skin}"/>
+<ellipse cx="33" cy="58" rx="3" ry="4.5" fill="${skin}"/>
+${beard}${eyeL}<ellipse cx="57" cy="53" rx="2.4" ry="2.8" fill="#222"/><path d="M53 47.5 Q57.5 45.5 62 47.5" stroke="#3b2414" stroke-width="1.4" fill="none"/>${lash}
+<path d="M50 55 Q48 61 51 62.5" stroke="#b9875a" stroke-width="1.4" fill="none"/>${must}${mouth}${lips}${ear}
+${v.female && !v.bandana ? `<path d="M33 46 Q36 34 50 33 Q64 34 67 46 Q58 40 50 41 Q42 40 33 46Z" fill="${v.hair}"/>` : ''}
+${hat}${feather}</g>`;
+  }
+  const PIRATE_V = [
+    { female: true, hair: '#b03a2e', hat: '#1f3a5f', feather: '#f5f5f5', coat: '#1f3a5f' },          // 로지
+    { hat: '#3e2723', beard: true, beardC: '#4e342e', patch: true, coat: '#4e342e' },                // 벤트
+    { hat: '#1a237e', feather: '#f1c40f', must: true, beardC: '#2b1a0f', smirk: true, coat: '#283593' }, // 라스칼
+    { female: true, hair: '#1c1c1c', bandana: '#138d75', coat: '#0e6655', skin: '#d9a273' },         // 후아니타
+    { hat: '#5d4037', beard: true, beardC: '#c48a3f', patch: true, big: true, coat: '#6d4c41' },     // 해리
+  ];
+  const tigressArt = pirateArt({ female: true, hair: '#7b2d00', bandana: 'url(#p-tiger)', coat: '#3a1a08', skin: '#e8b07a', patch: false });
+
+  const skArt = `<g opacity=".55">${Array.from({ length: 12 }, (_, i) => `<path d="M50 48 L${50 + 70 * Math.cos(i * Math.PI / 6 - .13)} ${48 + 70 * Math.sin(i * Math.PI / 6 - .13)} L${50 + 70 * Math.cos(i * Math.PI / 6 + .13)} ${48 + 70 * Math.sin(i * Math.PI / 6 + .13)}Z" fill="#f1c40f" opacity=".35"/>`).join('')}</g>
+<g filter="url(#f-sh)">
+<path d="M10 104 Q16 76 36 74 L64 74 Q84 76 90 104Z" fill="#8e1b1b"/><path d="M30 76 Q50 86 70 76" stroke="#f5f5f5" stroke-width="5" fill="none" stroke-dasharray="1 4" stroke-linecap="round"/>
+<path d="M28 50 Q28 24 50 24 Q72 24 72 50 Q72 61 64 65 L64 75 L36 75 L36 65 Q28 61 28 50Z" fill="#f4efdf" stroke="#2a1d10" stroke-width="1.5"/>
+<ellipse cx="41" cy="49" rx="6.5" ry="7.5" fill="#160b0b"/><ellipse cx="59" cy="49" rx="6.5" ry="7.5" fill="#160b0b"/>
+<circle cx="41" cy="50" r="2.3" fill="#ff3b30"/><circle cx="59" cy="50" r="2.3" fill="#ff3b30"/>
+<path d="M50 55 L46 62.5 H54Z" fill="#160b0b"/>
+<path d="M38 66 H62 M42 66 V75 M46 66 V75 M50 66 V75 M54 66 V75 M58 66 V75" stroke="#2a1d10" stroke-width="1.2"/>
+<path d="M28 28 L31 6 L40 17 L50 1 L60 17 L69 6 L72 28Z" fill="url(#g-gold)" stroke="#8a6508" stroke-width="1.3"/>
+<rect x="27" y="23" width="46" height="7" rx="2" fill="#d4ac0d" stroke="#8a6508"/>
+<circle cx="31" cy="6" r="2.4" fill="#e74c3c"/><circle cx="50" cy="1.5" r="2.8" fill="#3498db"/><circle cx="69" cy="6" r="2.4" fill="#e74c3c"/><circle cx="50" cy="26.5" r="2.4" fill="#2ecc71"/></g>`;
+  const mermaidArt = `<g fill="none" stroke="#e8f8ff" stroke-opacity=".55"><circle cx="18" cy="22" r="3"/><circle cx="24" cy="12" r="2"/><circle cx="82" cy="30" r="2.6"/><circle cx="78" cy="18" r="1.6"/></g>
+<g filter="url(#f-sh)">
+<path d="M36 24 Q22 50 30 78 Q38 70 40 56 Q46 64 44 76 Q52 60 50 46Z" fill="#d6452f"/>
+<path d="M64 24 Q76 46 66 64 Q62 54 58 48Z" fill="#d6452f"/>
+<path d="M42 44 Q50 40 58 44 L60 60 Q50 66 40 60Z" fill="#f2c299"/>
+<path d="M42 48 Q34 58 38 66" stroke="#f2c299" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M58 48 Q66 56 62 64" stroke="#f2c299" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M43 50 q3.5 -5 7 0 q3.5 -5 7 0 q-3.5 4 -7 1 q-3.5 3 -7 -1z" fill="#9b59b6"/>
+<path d="M40 60 Q50 66 60 60 Q66 76 58 86 Q54 92 60 98 L48 98 Q46 92 46 86 Q36 76 40 60Z" fill="url(#p-scale)" stroke="#0e6655" stroke-width="1"/>
+<path d="M52 92 Q40 86 28 94 Q38 96 36 104 Q46 98 54 99Z" fill="#1abc9c" stroke="#0e6655"/>
+<path d="M54 92 Q66 86 78 94 Q68 96 70 104 Q60 98 52 99Z" fill="#1abc9c" stroke="#0e6655"/>
+<circle cx="50" cy="31" r="11" fill="#f2c299"/>
+<path d="M38 30 Q40 16 50 16 Q62 16 63 31 Q56 22 50 24 Q44 22 38 30Z" fill="#d6452f"/>
+<ellipse cx="46" cy="32" rx="1.6" ry="2" fill="#123"/><ellipse cx="54" cy="32" rx="1.6" ry="2" fill="#123"/>
+<path d="M47 37 Q50 39.5 53 37" stroke="#b03a2e" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<path d="M58 19 l2 -4 2 4 4 .5 -3 2.6 1 4 -4 -2 -4 2 1 -4 -3 -2.6z" fill="#f1c40f"/></g>`;
+  const escapeArt = `<path d="M0 84 Q12 78 25 84 T50 84 T75 84 T100 84 V100 H0Z" fill="#7fb3d5" opacity=".75"/><path d="M0 90 Q12 85 25 90 T50 90 T75 90 T100 90 V100 H0Z" fill="#5499c7" opacity=".8"/>
+<g filter="url(#f-sh)"><rect x="27" y="8" width="4.5" height="82" rx="2" fill="#8d6e63"/><circle cx="29.2" cy="8" r="3.6" fill="url(#g-gold)"/>
+<path d="M31.5 14 Q46 6 60 14 T88 14 L88 50 Q74 42 60 50 T31.5 52 Z" fill="#ffffff" stroke="#b0b7bd" stroke-width="1.4"/>
+<path d="M46 12 Q50 30 46 50 M66 15 Q70 32 66 49" stroke="#dfe4e8" stroke-width="2" fill="none"/></g>`;
+  const lootArt = `<g filter="url(#f-sh)">
+<ellipse cx="50" cy="90" rx="34" ry="6" fill="#4a300a" opacity=".5"/>
+<path d="M28 52 Q22 90 50 91 Q78 90 72 52 Q62 44 50 46 Q38 44 28 52Z" fill="#8d6e63" stroke="#4e342e" stroke-width="1.6"/>
+<path d="M38 46 Q34 28 42 26 Q50 34 58 26 Q66 28 62 46Z" fill="#a1887f" stroke="#4e342e" stroke-width="1.4"/>
+<rect x="36" y="42" width="28" height="7" rx="3" fill="#5d4037"/>
+<circle cx="50" cy="70" r="10" fill="url(#g-gold)" stroke="#7a5600"/><path d="M50 63 l2 4.6 5 .4 -3.8 3.2 1.2 4.8 -4.4 -2.6 -4.4 2.6 1.2 -4.8 -3.8 -3.2 5 -.4z" fill="#b7860b"/>
+<g stroke="#9a7208" stroke-width="1"><ellipse cx="20" cy="86" rx="8" ry="4" fill="url(#g-gold)"/><ellipse cx="22" cy="81" rx="8" ry="4" fill="url(#g-gold)"/><ellipse cx="80" cy="86" rx="8" ry="4" fill="url(#g-gold)"/><ellipse cx="77" cy="81" rx="8" ry="4" fill="url(#g-gold)"/><ellipse cx="79" cy="76" rx="8" ry="4" fill="url(#g-gold)"/></g>
+<path d="M14 72 l6 -8 6 8 -6 7z" fill="#e74c3c" stroke="#922b21"/><path d="M82 62 l5 -6 5 6 -5 6z" fill="#3498db" stroke="#1f618d"/></g>`;
+  const krakenArt = `<path d="M0 30 Q25 24 50 30 T100 30" stroke="#5dade2" stroke-opacity=".25" stroke-width="2" fill="none"/>
+<g filter="url(#f-sh)" stroke-linecap="round" fill="none" stroke="#a8325a" stroke-width="7.5">
+<path d="M34 60 Q16 68 18 84 Q20 96 8 94"/><path d="M42 63 Q34 80 26 96"/><path d="M50 64 Q51 84 46 100"/><path d="M58 63 Q66 80 74 96"/><path d="M66 60 Q84 68 82 84 Q80 96 92 94"/></g>
+<g fill="#f5b7c5" opacity=".9"><circle cx="20" cy="76" r="1.6"/><circle cx="19" cy="86" r="1.6"/><circle cx="35" cy="78" r="1.6"/><circle cx="30" cy="88" r="1.6"/><circle cx="50" cy="80" r="1.6"/><circle cx="49" cy="90" r="1.6"/><circle cx="65" cy="78" r="1.6"/><circle cx="70" cy="88" r="1.6"/><circle cx="80" cy="76" r="1.6"/><circle cx="81" cy="86" r="1.6"/></g>
+<g filter="url(#f-sh)"><path d="M26 52 Q24 14 50 12 Q76 14 74 52 Q74 64 62 66 L38 66 Q26 64 26 52Z" fill="#a8325a" stroke="#5e1530" stroke-width="1.5"/>
+<path d="M36 22 Q44 16 50 26" stroke="#c75a7d" stroke-width="3" fill="none"/>
+<ellipse cx="40" cy="46" rx="7" ry="8" fill="#f9e79f"/><ellipse cx="60" cy="46" rx="7" ry="8" fill="#f9e79f"/>
+<rect x="38.6" y="40" width="2.8" height="12" rx="1.4" fill="#111"/><rect x="58.6" y="40" width="2.8" height="12" rx="1.4" fill="#111"/>
+<path d="M33 37 L46 41 M67 37 L54 41" stroke="#5e1530" stroke-width="2.4"/></g>`;
+  const whaleArt = `<path d="M0 84 Q12 78 25 84 T50 84 T75 84 T100 84 V100 H0Z" fill="#1f5f8b" opacity=".75"/>
+<g filter="url(#f-sh)"><path d="M40 34 Q34 22 28 18 M40 34 Q42 20 48 13 M40 34 Q47 24 56 22" stroke="#eaf6fd" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M10 58 Q16 34 50 36 Q76 38 84 54 Q88 46 96 42 Q94 56 90 60 Q96 66 97 76 Q88 68 83 66 Q72 84 42 82 Q14 80 10 58Z" fill="#fbfcfd" stroke="#90a4ae" stroke-width="1.4"/>
+<path d="M12 63 Q30 70 52 64" stroke="#90a4ae" stroke-width="1.5" fill="none"/>
+<circle cx="27" cy="55" r="2.6" fill="#263238"/><circle cx="27.8" cy="54.3" r=".8" fill="#fff"/>
+<path d="M54 46 l8 4 M60 44 l6 5 M44 72 l6 -3" stroke="#b0bec5" stroke-width="1.3"/>
+<path d="M50 70 Q58 82 70 78" stroke="#cfd8dc" stroke-width="2" fill="none"/></g>`;
+
+  function frameSpecial(bg, art, kind, label, extra) {
+    return `<svg viewBox="0 0 100 145" class="cs"><rect width="100" height="145" rx="8" fill="${bg}"/>${extra || ''}
+<rect x="3" y="3" width="94" height="139" rx="6" fill="none" stroke="url(#g-gold)" stroke-width="1.6" opacity=".9"/>
+<g transform="translate(6 22) scale(.88)">${art}</g>
+<rect x="10" y="7" width="${kind.length * 9 + 10}" height="14" rx="7" fill="rgba(0,0,0,.45)"/><text x="${15 + kind.length * 4.5}" y="17.6" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${kind}</text>
+<rect x="8" y="118" width="84" height="19" rx="5" fill="rgba(0,0,0,.55)" stroke="url(#g-gold)" stroke-width=".8"/>
+<text x="50" y="131.4" text-anchor="middle" font-size="${label.length > 6 ? 10 : 12}" font-weight="800" fill="#fbeec1">${label}</text></svg>`;
+  }
+  function numCard(c) {
+    const col = SUITC[c.s], dark = col[2], txt = c.s === 'black' ? '#151515' : dark;
+    const big = `<text x="50" y="99" text-anchor="middle" font-size="46" font-weight="900" fill="${col[0]}" opacity=".10" font-family="Georgia,serif">${c.v}</text>`;
+    const mini = `<g transform="scale(.17)">${SUIT_ART[c.s].replace('filter="url(#f-sh)"', '')}</g>`;
+    return `<svg viewBox="0 0 100 145" class="cs"><rect width="100" height="145" rx="8" fill="url(#g-${c.s})"/>
+<rect x="5.5" y="5.5" width="89" height="134" rx="5" fill="url(#g-paper)"/><rect x="8" y="8" width="84" height="129" rx="4" fill="none" stroke="${col[0]}" stroke-width=".8" stroke-dasharray="2 2" opacity=".6"/>
+${big}<g transform="translate(14 37) scale(.72)">${SUIT_ART[c.s]}</g>
+<text x="17" y="30" text-anchor="middle" font-size="${c.v >= 10 ? 21 : 24}" font-weight="900" fill="${txt}" font-family="Georgia,serif">${c.v}</text>
+<g transform="translate(9 33)">${mini}</g>
+<g transform="rotate(180 50 72.5)"><text x="17" y="30" text-anchor="middle" font-size="${c.v >= 10 ? 21 : 24}" font-weight="900" fill="${txt}" font-family="Georgia,serif">${c.v}</text><g transform="translate(9 33)">${mini}</g></g>
+${c.v === 14 ? `<circle cx="83" cy="17" r="8" fill="url(#g-gold)" stroke="#8a6508"/><text x="83" y="20.5" text-anchor="middle" font-size="9" font-weight="900" fill="#5a3d00">+${c.s === 'black' ? 20 : 10}</text>` : ''}
+${c.s === 'black' ? `<rect x="58" y="128" width="34" height="10" rx="5" fill="#151515" transform="translate(-24 -4)"/><text x="51" y="131.6" text-anchor="middle" font-size="7" font-weight="800" fill="#f1c40f">으뜸패</text>` : ''}
+</svg>`;
+  }
+  function back() {
+    const star = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8, r = i % 2 ? 9 : (i % 4 ? 20 : 27); return `${50 + r * Math.sin(a)},${72.5 - r * Math.cos(a)}`; }).join(' ');
+    return `<svg viewBox="0 0 100 145" class="cs"><rect width="100" height="145" rx="8" fill="url(#g-back)"/><rect width="100" height="145" rx="8" fill="url(#p-back)"/>
+<rect x="5" y="5" width="90" height="135" rx="6" fill="none" stroke="#c9a227" stroke-width="1.6"/><rect x="9" y="9" width="82" height="127" rx="4" fill="none" stroke="#c9a227" stroke-width=".6" opacity=".7"/>
+<circle cx="50" cy="72.5" r="30" fill="none" stroke="#c9a227" stroke-width="1" opacity=".7"/><circle cx="50" cy="72.5" r="34" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".5"/>
+<polygon points="${star}" fill="#c9a227" opacity=".85"/>
+<circle cx="50" cy="72.5" r="10" fill="#0f1c30" stroke="#c9a227"/><path d="M45 72 Q45 64.5 50 64.5 Q55 64.5 55 72 Q55 74.5 53 75.5 V78 H47 V75.5 Q45 74.5 45 72Z" fill="#f5e6b8"/>
+<circle cx="48" cy="71" r="1.4" fill="#0f1c30"/><circle cx="52" cy="71" r="1.4" fill="#0f1c30"/></svg>`;
+  }
+  function svg(c) {
+    switch (c.t) {
+      case 'num': return numCard(c);
+      case 'pirate': return frameSpecial('url(#g-pirate)', pirateArt(PIRATE_V[c.pi]), '해적', PIRATES[c.pi].name);
+      case 'tigress': return frameSpecial('url(#g-tig)', tigressArt, '해적 / 백기', '티그리스',
+        `<path d="M100 44 L100 137 Q100 145 92 145 L14 145 Z" fill="#f4efe0" opacity=".93"/><g transform="translate(66 76) scale(.32)">${escapeArt.replace(/<path d="M0 [89][^>]*>/g, '')}</g>`);
+      case 'sk': return frameSpecial('url(#g-sk)', skArt, '왕', '스컬킹');
+      case 'mermaid': return frameSpecial('url(#g-mermaid)', mermaidArt, '인어', '인어');
+      case 'escape': return frameSpecial('url(#g-escape)', escapeArt, '도망', '백기');
+      case 'loot': return frameSpecial('url(#g-loot)', lootArt, '확장', '전리품');
+      case 'kraken': return frameSpecial('url(#g-kraken)', krakenArt, '확장', '크라켄');
+      case 'whale': return frameSpecial('url(#g-whale)', whaleArt, '확장', '흰고래');
+    }
+  }
+  return { DEFS, svg, back, SUIT_ART, SUITC };
+})();
+
+</script>
+<script>
+// ================= 화면·진행 =================
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6', '#e67e22', '#1abc9c', '#ec407a'];
+const DEF_NAMES = ['나', '앤', '모건', '잭', '메리', '윌', '칼리코', '바르바'];
+const LEVEL = { easy: '쉬움', normal: '보통', hard: '어려움' };
+const SUIT_COLOR = { green: '#35a86a', yellow: '#e7b52a', purple: '#8657c7', black: '#111' };
+const LS = 'skullking.settings.v1';
+const DEFAULT = {
+  count: 4, mode: 'ai', seats: DEF_NAMES.map((n, i) => ({ name: n, type: i ? 'normal' : 'human' })),
+  kraken: true, whale: true, loot: true, abilities: true, scoring: 'classic', cannon: true, rounds: 'basic', speed: 'normal', sound: true,
+};
+function loadSet() {
+  try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return { ...DEFAULT, ...s, seats: DEFAULT.seats.map((d, i) => ({ ...d, ...((s.seats || [])[i] || {}) })) }; } catch (e) { }
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+function saveSet() { try { localStorage.setItem(LS, JSON.stringify(SET)); } catch (e) { } }
+let SET = loadSet();
+const SPD = { slow: 1.45, normal: 1, fast: .55 };
+const ABORT = { abort: true };
+let G = { gid: 0 };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => sleep(ms * SPD[SET.speed]);
+function chk(gid) { if (gid !== G.gid) throw ABORT; }
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------- 효과음 (Web Audio로 직접 생성) ----------------
+const SFX = (() => {
+  let ctx = null, master = null;
+  function ensure() {
+    if (!SET.sound) return null;
+    if (!ctx) { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); master = ctx.createGain(); master.gain.value = .55; master.connect(ctx.destination); } catch (e) { ctx = null; return null; } }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, at, dur, type, vol, toFreq) {
+    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (toFreq) o.frequency.exponentialRampToValueAtTime(toFreq, t + dur);
+    g.gain.setValueAtTime(vol || .3, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(at, dur, vol, f0, f1, type, q) {
+    const t = ctx.currentTime + at, len = Math.max(1, Math.floor(ctx.sampleRate * (dur + .02)));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; f.type = type || 'bandpass'; f.Q.value = q || .7;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1 || f0, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .2); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t + dur + .02);
+  }
+  const play = fn => { if (!ensure()) return; try { fn(); } catch (e) { } };
+  return {
+    unlock: () => ensure(),
+    deal: () => play(() => { const r = .85 + Math.random() * .3; noise(0, .09, .15 * r, 2200 * r, 6500 * r, 'bandpass', .9); tone(130 * r, .25, .04, 'sine', .05, 80); }),
+    flip: () => play(() => { const r = .9 + Math.random() * .2; noise(0, .16, .2 * r, 700 * r, 2400 * r, 'bandpass', .5); }),
+    card: () => play(() => { noise(0, .07, .3, 1800, 600, 'lowpass', .6); tone(180, 0, .06, 'triangle', .08, 90); }),
+    tick: () => play(() => tone(900, 0, .05, 'square', .06)),
+    ding: () => play(() => { tone(1046, 0, .3, 'triangle', .22); tone(1568, .05, .4, 'sine', .12); }),
+    click: () => play(() => tone(620, 0, .06, 'sine', .18)),
+    reject: () => play(() => { tone(170, 0, .14, 'square', .08); tone(150, .1, .16, 'square', .08); }),
+    knock: () => play(() => { tone(95, 0, .18, 'sine', .55, 50); noise(0, .08, .4, 400, 120, 'lowpass', .8); }),
+    yoho: () => play(() => { [523, 659, 784].forEach((f, i) => tone(f, i * .07, .22, 'triangle', .14)); }),
+    win: () => play(() => { [659, 880, 1175].forEach((f, i) => tone(f, i * .08, .3, 'triangle', .18)); }),
+    coin: () => play(() => { tone(1800, 0, .06, 'square', .05); tone(2400, .06, .12, 'square', .05); }),
+    kraken: () => play(() => { noise(0, 1.1, .5, 220, 60, 'lowpass', .9); tone(70, 0, 1, 'sawtooth', .12, 40); }),
+    whale: () => play(() => { tone(180, 0, 1.1, 'sine', .25, 90); tone(270, .15, .9, 'sine', .12, 140); noise(0, .9, .12, 900, 300, 'bandpass', .5); }),
+    ability: () => play(() => { [392, 523, 659, 784].forEach((f, i) => tone(f, i * .06, .2, 'square', .06)); }),
+    good: () => play(() => { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .09, .28, 'triangle', .18)); }),
+    bad: () => play(() => { tone(330, 0, .25, 'sawtooth', .08, 220); tone(220, .2, .35, 'sawtooth', .08, 150); }),
+    crown: () => play(() => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .1, .3, 'triangle', .2)); tone(1568, .42, .7, 'sine', .14); }),
+  };
+})();
+
+// ---------------- 공용 ----------------
+function cardEl(c, as) {
+  const d = document.createElement('div');
+  d.className = 'card ' + c.t; d.dataset.id = c.id;
+  d.innerHTML = ART.svg(c);
+  if (c.t === 'tigress' && as) { const b = document.createElement('div'); b.className = 'badge' + (as === 'pirate' ? ' pir' : ''); b.textContent = as === 'pirate' ? '⚔ 해적' : '🏳 백기'; d.appendChild(b); }
+  return d;
+}
+function backEl() { const d = document.createElement('div'); d.className = 'card cardback'; d.innerHTML = ART.back(); return d; }
+function esc(s) { return String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m])); }
+const pname = pid => pid === 'G' ? '👻 그레이비어드' : esc(G.players[pid].name);
+let toastT = 0;
+function toast(t, ms = 2200) {
+  const e = $('#toast'); e.innerHTML = t; gsap.killTweensOf(e);
+  gsap.fromTo(e, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: .25 });
+  clearTimeout(toastT); toastT = setTimeout(() => gsap.to(e, { opacity: 0, duration: .3 }), ms * SPD[SET.speed]);
+}
+function phase(t) { $('#phase').innerHTML = t; }
+async function banner(text, bg, ms = 1300) {
+  const b = $('#banner'), d = b.firstElementChild; d.innerHTML = text; d.style.background = bg || '#000a';
+  b.style.display = 'grid';
+  gsap.fromTo(d, { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2.2)' });
+  await wait(ms);
+  await gsap.to(d, { opacity: 0, scale: .9, duration: .25 });
+  b.style.display = 'none';
+}
+function floatText(rect, text, delay = 0, color) {
+  const e = document.createElement('div'); e.className = 'float'; e.textContent = text; if (color) e.style.color = color;
+  document.body.appendChild(e);
+  e.style.left = (rect.left + rect.width / 2) + 'px'; e.style.top = (rect.top) + 'px';
+  gsap.fromTo(e, { xPercent: -50, y: 0, opacity: 0 }, { y: -40, opacity: 1, duration: .5, delay, ease: 'power2.out' });
+  gsap.to(e, { opacity: 0, duration: .5, delay: delay + 1.6 * SPD[SET.speed], onComplete: () => e.remove() });
+}
+const seatEl = pid => $(`.seat[data-pid="${pid}"]`);
+function seatRect(pid) {
+  if (G.viewer === pid) { const h = $('#hand').getBoundingClientRect(); return { left: h.left + h.width / 2 - 20, top: h.top + 10, width: 40, height: 40 }; }
+  const e = seatEl(pid); return e ? e.getBoundingClientRect() : $('#table').getBoundingClientRect();
+}
+// 화면 요소를 from 위치에서 날아오게
+function flyFrom(el, from, dur = 420, rot = 0) {
+  if (reduceMotion || !el.animate) return Promise.resolve();
+  const r = el.getBoundingClientRect();
+  const dx = from.left + from.width / 2 - (r.left + r.width / 2), dy = from.top + from.height / 2 - (r.top + r.height / 2);
+  const sc = Math.min(1, Math.max(.35, from.width / Math.max(1, r.width)));
+  const a = el.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${sc})` }, { transform: 'none' }], { duration: dur * SPD[SET.speed], easing: 'cubic-bezier(0.2,0.75,0.25,1)', fill: 'backwards' });
+  return a.finished.catch(() => { });
+}
+const ordNo = pid => { const i = (G.curOrder || []).indexOf(pid); return i >= 0 ? i + 1 : ''; };
+const isMulti = () => G.players.filter(p => !p.ai).length > 1;
+const handsCount = () => G.players.length + (G.ghost ? 1 : 0);
+
+// ---------------- 렌더 ----------------
+function render() {
+  if (!G.players) return;
+  // 상단
+  $('#rinfo').innerHTML = G.n ? `R<b>${G.ri + 1}</b>/${G.rounds.length} · ${G.n}장 · 트릭 ${Math.min(G.trickNo + 1, G.n)}/${G.n}` : '';
+  const ls = leadSuitOf(G.plays || []);
+  $('#lead').innerHTML = !G.plays || !G.plays.length ? '리드 —' : ls ? `<span class="dot" style="background:${SUIT_COLOR[ls]}"></span>리드 ${SUIT_NAME[ls]}` : (G.plays.every(p => escapeLike(kindOf(p))) ? '리드 미정' : '리드 무늬 없음');
+  // 이번 트릭(비딩 중이면 첫 트릭) 내는 순서
+  const lead = G.trickLeader != null ? G.trickLeader : G.roundLeader;
+  G.curOrder = G.n && lead != null ? trickOrder(lead) : [];
+  const OR = $('#order');
+  OR.innerHTML = G.curOrder.length ? `<span class="ol">${G.phaseName === 'trick' ? `트릭 ${G.trickNo + 1} 순서` : '첫 트릭 순서'}</span>` + G.curOrder.map((pid, i) => {
+    const done = (G.plays || []).some(pl => pl.pid === pid);
+    const col = pid === 'G' ? '#9e9e9e' : G.players[pid].color;
+    return `<span class="oi${pid === G.turn ? ' now' : ''}${done ? ' done' : ''}"><i style="background:${col}">${i + 1}</i>${pid === 'G' ? '👻' : esc(G.players[pid].name)}</span>`;
+  }).join('<span class="oa">→</span>') : '';
+  // 자리
+  const S = $('#seats'); S.innerHTML = ''; S.style.setProperty('--cols', Math.min(4, G.players.length + (G.ghost ? 1 : 0)));
+  const ids = G.players.map(p => p.id); if (G.ghost) ids.splice(1, 0, 'G');
+  for (const pid of ids) {
+    const d = document.createElement('div'); d.className = 'seat'; d.dataset.pid = pid;
+    if (pid === G.turn) d.classList.add('turn');
+    if (pid === G.trickLeader && G.plays && G.plays.length === 0 && G.phaseName === 'trick') d.classList.add('lead');
+    if (pid === 'G') {
+      d.classList.add('ghost');
+      d.innerHTML = `<div class="nm"><span class="ord" style="background:#9e9e9e">${ordNo(pid)}</span><b>👻 그레이비어드</b><span class="ic"></span></div><div class="st"><span>비딩 없음</span></div><div class="bd"></div><div class="cnt">🂠${dealtCount(G.ghost.hand)}</div>`;
+    } else {
+      const p = G.players[pid];
+      if (!isMulti() && !p.ai) d.classList.add('me');
+      const bidTxt = G.bidShown && p.bid != null ? `<span class="bw ${p.won === p.bid ? 'ok' : p.won > p.bid ? 'over' : ''}">🎯${p.bid} · ✅${p.won}</span>` : `<span class="bw">${G.phaseName === 'bid' ? (p.bid != null ? '✔ 정함' : '🤔 고민') : '—'}</span>`;
+      const bd = [];
+      if (p.ai) bd.push(`<i class=lv>AI·${LEVEL[p.ai]}</i>`);
+      if (p.rb) bd.push(`💰${p.rb}`);
+      if (G.shotShown && p.shot === 'cannon') bd.push('💣캐논볼');
+      for (const [a, b] of G.alliances || []) if (a === p.id || b === p.id) bd.push('🤝' + esc(G.players[a === p.id ? b : a].name));
+      d.innerHTML = `<div class="nm"><span class="ord" style="background:${p.color}">${ordNo(pid)}</span><b>${esc(p.name)}</b><span class="ic">${[p.rb ? '💰' : '', G.shotShown && p.shot === 'cannon' ? '💣' : '', (G.alliances || []).some(([a, b]) => a === p.id || b === p.id) ? '🤝' : ''].join('')}</span></div>
+        <div class="st">${bidTxt}<span class="sc">${p.score}점</span></div><div class="bd">${bd.map(x => x.startsWith('<i class=lv>') ? `<span class="lv">${x.slice(12, -4)}</span>` : `<span>${x}</span>`).join('')}</div><div class="cnt">🂠${dealtCount(p.hand)}</div>`;
+    }
+    S.appendChild(d);
+  }
+  // 덱
+  $('#deck').innerHTML = G.deck && G.n ? `${ART.back().replace('class="cs"', 'class="cs cardback"')}<span>덱 ${G.deck.length}</span>` : '';
+  fitTrick();
+  $('#deck').classList.toggle('hide', G.phaseName === 'trick' || G.phaseName === 'score');
+  renderMe();
+}
+const dealtCount = h => G.dealing ? h.filter(c => !G.dealing.has(c.id)).length : h.length;
+function renderMe() {
+  const p = G.viewer != null ? G.players[G.viewer] : null;
+  const mb = $('#mebar');
+  if (!p) {
+    mb.innerHTML = isMulti() && G.n ? '<span class="tag">🙈 손패 가림 · 차례가 오면 화면이 바뀌어요</span>' : '';
+  } else {
+    const t = [`<b>${esc(p.name)}</b>`];
+    if (p.bid != null) t.push(`<span class="tag">🎯 비딩 ${p.bid}</span><span class="tag">✅ 획득 ${p.won}</span>`);
+    if (p.rb) t.push(`<span class="tag">💰 ${p.rb}점 걸기</span>`);
+    if (p.shot === 'cannon' && G.o && G.o.cannon) t.push('<span class="tag">💣 캐논볼</span>');
+    mb.innerHTML = t.join('');
+  }
+  renderHand();
+}
+function renderHand() {
+  const H = $('#hand'); H.innerHTML = '';
+  const p = G.viewer != null ? G.players[G.viewer] : null;
+  if (!p) { if (isMulti() && G.n) H.innerHTML = ''; return; }
+  const aw = G.await && G.await.pid === p.id;
+  const mask = aw ? legalMask(p.hand, G.plays) : null;
+  p.hand.forEach((c, i) => {
+    const e = cardEl(c);
+    if (mask && !mask[i]) e.classList.add('dim');
+    if (aw && G.sel === i) e.classList.add('sel');
+    if (G.dealing && G.dealing.has(c.id)) e.style.visibility = 'hidden';
+    e.onclick = () => onHandClick(i);
+    H.appendChild(e);
+  });
+  layoutHand();
+}
+function layoutHand() {
+  const H = $('#hand'), cs = [...H.children].filter(e => e.classList.contains('card'));
+  if (!cs.length) return;
+  const W = H.clientWidth - 8, cw = cs[0].getBoundingClientRect().width || 60;
+  const gap = 4, total = cs.length * cw + (cs.length - 1) * gap;
+  const ov = total > W ? (total - W) / (cs.length - 1) + gap : -gap;
+  cs.forEach((e, i) => e.style.marginLeft = i ? `${-ov}px` : '0');
+}
+function fitTrick() {
+  const T = $('#table'); if (!T || !G.players || !G.players.length) return;
+  const n = handsCount(), W = T.clientWidth - 40;
+  const oh = $('#order').offsetHeight || 0;
+  const H = T.clientHeight - oh - 20 - 64 - 96; // 순서 줄, 안내 문구, 아래 버튼 자리
+  const sz = [1, 2, 3].map(rows => { const per = Math.ceil(n / rows); return Math.min((W - (per - 1) * 6) / per, (H / rows - 26 - 6 * (rows - 1)) / 1.45, 124); });
+  const top = Math.max(...sz);
+  // 한 줄로 놓을 수 있으면 한 줄을 우선
+  let best = Math.max(40, sz.find(v => v >= top * .6));
+  T.style.setProperty('--tw', Math.floor(best) + 'px');
+}
+addEventListener('resize', () => { layoutHand(); fitTrick(); });
+function renderTrick() {
+  const T = $('#trick'); T.innerHTML = ''; T.classList.remove('whiten');
+  (G.plays || []).forEach((pl, i) => {
+    const s = document.createElement('div'); s.className = 'slot'; s.dataset.i = i;
+    s.appendChild(cardEl(pl.card, pl.as));
+    const w = document.createElement('div'); w.className = 'who'; w.innerHTML = pname(pl.pid);
+    if (pl.pid !== 'G') w.style.borderBottomColor = G.players[pl.pid].color;
+    s.appendChild(w); T.appendChild(s);
+  });
+}
+
+// ---------------- 손패 클릭 ----------------
+function onHandClick(i) {
+  const a = G.await; if (!a || G.viewer !== a.pid) return;
+  const p = G.players[a.pid], mask = legalMask(p.hand, G.plays);
+  if (!mask[i]) { SFX.reject(); const ls = leadSuitOf(G.plays); toast(`리드 무늬(${SUIT_NAME[ls]})를 따라 내야 해요`); return; }
+  if (G.sel !== i) { G.sel = i; SFX.tick(); renderHand(); showPlayBtn(); return; }
+  doPlay(i);
+}
+function showPlayBtn() {
+  const a = G.await; if (!a) return;
+  const p = G.players[a.pid];
+  const act = $('#act'); act.innerHTML = '';
+  if (G.sel == null) { act.innerHTML = `<div class="q">낼 카드를 고르세요</div>`; return; }
+  const c = p.hand[G.sel];
+  const d = cardDesc(c);
+  if (d) { const e = document.createElement('div'); e.className = 'desc'; e.innerHTML = d; act.appendChild(e); }
+  const b = document.createElement('button'); b.className = 'btn gold'; b.textContent = `${cardName(c)} 내기`;
+  b.onclick = () => doPlay(G.sel); act.appendChild(b);
+}
+// 특수 카드 설명 (처음 고를 때 표시)
+function cardDesc(c) {
+  switch (c.t) {
+    case 'pirate': return `<b>해적</b> 숫자·인어를 이기고 스컬킹에게 져요` + (G.o.abilities ? `<br><b>능력</b> 이 카드로 이기면 ${PIRATES[c.pi].ab}` : '') + `<br><small>인어를 잡으면 +20</small>`;
+    case 'tigress': return `<b>티그리스</b> 낼 때 해적 또는 백기로 골라요<br><small>해적으로 내면 해적과 똑같아요</small>`;
+    case 'sk': return `<b>스컬킹</b> 숫자·해적을 이기고 인어에게 져요<br><small>해적을 잡으면 1장당 +30</small>`;
+    case 'mermaid': return `<b>인어</b> 숫자·스컬킹을 이기고 해적에게 져요<br><small>스컬킹을 잡으면 +40 · 셋이 다 나오면 인어 승리</small>`;
+    case 'escape': return `<b>백기</b> 모든 카드에 져요<br><small>트릭을 피하고 싶을 때</small>`;
+    case 'loot': return `<b>전리품</b> 백기처럼 져요<br><small>트릭 승자와 동맹 · 둘 다 비딩 성공하면 각자 +20</small>`;
+    case 'kraken': return `<b>크라켄</b> 이 트릭을 통째로 없애요<br><small>원래 이겼을 사람이 다음 트릭을 시작해요</small>`;
+    case 'whale': return `<b>흰고래</b> 특수 카드는 힘을 잃고 숫자만 비교해요<br><small>가장 큰 숫자 승리 · 숫자가 없으면 트릭이 사라져요</small>`;
+  }
+  return '';
+}
+async function doPlay(i) {
+  const a = G.await; if (!a || a.busy) return;
+  const p = G.players[a.pid], c = p.hand[i];
+  let as;
+  if (c.t === 'tigress') {
+    a.busy = true;
+    as = await modal('티그리스', `<div class="center"><div style="width:90px;margin:0 auto 8px">${ART.svg(c)}</div>어떻게 낼까요?</div>`,
+      [{ label: '⚔ 해적으로', cls: 'red', v: 'pirate' }, { label: '🏳 백기로', cls: 'ghost2', v: 'escape' }, { label: '취소', cls: '', v: null }]);
+    a.busy = false;
+    if (!as) return;
+  }
+  const el = $('#hand').children[i];
+  G.lastFrom = el ? el.getBoundingClientRect() : null;
+  p.hand.splice(i, 1); G.sel = null; G.await = null; $('#act').innerHTML = '';
+  a.resolve({ card: c, as });
+}
+
+// ---------------- 모달 ----------------
+function modal(title, html, buttons, onRender) {
+  return new Promise(res => {
+    $('#mTitle').innerHTML = title; $('#mBody').innerHTML = html; const B = $('#mBtns'); B.innerHTML = '';
+    const close = v => { $('#modal').classList.remove('show'); res(v); };
+    for (const b of buttons) {
+      const e = document.createElement('button'); e.className = 'btn ' + (b.cls === 'ghost2' ? '' : b.cls || ''); e.innerHTML = b.label;
+      if (b.id) e.id = b.id;
+      e.onclick = () => { SFX.click(); if (b.check && !b.check()) return; close(typeof b.v === 'function' ? b.v() : b.v); };
+      B.appendChild(e);
+    }
+    $('#modal').classList.add('show');
+    gsap.fromTo('#modal .panel', { scale: .85, opacity: 0 }, { scale: 1, opacity: 1, duration: .3, ease: 'back.out(2)' });
+    if (onRender) onRender(close);
+  });
+}
+function info(title, html) { $('#iTitle').innerHTML = title; $('#iBody').innerHTML = html; $('#info').classList.add('show'); }
+$('#iClose').onclick = () => { SFX.click(); $('#info').classList.remove('show'); };
+function curtain(pid, text, btn = '손패 보기', icon = '🙈') {
+  return new Promise(res => {
+    const p = G.players[pid];
+    $('#cIcon').textContent = icon;
+    $('#cName').innerHTML = `<span style="color:${p.color}">●</span> ${esc(p.name)}의 차례`;
+    $('#cText').innerHTML = text || '다른 사람은 화면을 보지 마세요';
+    $('#cBtn').textContent = btn;
+    $('#curtain').classList.add('show');
+    gsap.fromTo('#curtain .panel', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .3 });
+    $('#cBtn').onclick = () => { SFX.click(); $('#curtain').classList.remove('show'); res(); };
+  });
+}
+
+// ---------------- 설정 화면 ----------------
+function buildSetup() {
+  const C = $('#sCount'); C.innerHTML = '';
+  for (let n = 2; n <= 8; n++) { const b = document.createElement('button'); b.className = 'btn bid' + (SET.count === n ? ' on' : ''); b.textContent = n; b.onclick = () => { SET.count = n; SFX.click(); buildSetup(); }; C.appendChild(b); }
+  $$('#sMode button').forEach(b => { b.classList.toggle('on', b.dataset.v === SET.mode); b.onclick = () => { SET.mode = b.dataset.v; SFX.click(); buildSetup(); }; });
+  $('#sModeNote').textContent = (SET.mode === 'human' ? '모두 사람이 한 기기를 돌려 가며 해요.' : '자리마다 사람 또는 AI(쉬움·보통·어려움)를 고르세요.') + (SET.count === 2 ? ' 2인은 유령 플레이어 그레이비어드가 함께해요.' : '');
+  const S = $('#sSeats'); S.innerHTML = '';
+  for (let i = 0; i < SET.count; i++) {
+    const s = SET.seats[i];
+    const r = document.createElement('div'); r.className = 'seatrow';
+    r.innerHTML = `<span class="dot" style="background:${COLORS[i]}"></span><input maxlength="8" value="${esc(s.name)}">` +
+      (SET.mode === 'ai' ? `<select>${['human', 'easy', 'normal', 'hard'].map(t => `<option value="${t}" ${s.type === t ? 'selected' : ''}>${t === 'human' ? '사람' : 'AI · ' + LEVEL[t]}</option>`).join('')}</select>` : '');
+    r.querySelector('input').oninput = e => { s.name = e.target.value; };
+    const sel = r.querySelector('select'); if (sel) sel.onchange = e => { s.type = e.target.value; };
+    S.appendChild(r);
+  }
+  $$('#setup .sw').forEach(b => { b.classList.toggle('on', !!SET[b.dataset.k]); b.onclick = () => { SET[b.dataset.k] = !SET[b.dataset.k]; SFX.click(); buildSetup(); }; });
+  $$('#sScoring button').forEach(b => { b.classList.toggle('on', b.dataset.v === SET.scoring); b.onclick = () => { SET.scoring = b.dataset.v; SFX.click(); buildSetup(); }; });
+  $('#sScoreNote').textContent = SET.scoring === 'classic' ? '성공 시 트릭당 20점, 실패 시 차이당 -10점' : '10×카드 수를 걸고 정확히 맞히면 전부, 1 차이면 절반';
+  $('#cannonRow').style.opacity = SET.scoring === 'rascal' ? 1 : .45;
+  $$('#sSpeed button').forEach(b => { b.classList.toggle('on', b.dataset.v === SET.speed); b.onclick = () => { SET.speed = b.dataset.v; SFX.click(); buildSetup(); }; });
+  const R = $('#sRounds'); R.innerHTML = Object.entries(ROUND_SETS).map(([k, v]) => `<option value="${k}" ${SET.rounds === k ? 'selected' : ''}>${v.name}</option>`).join('');
+  R.onchange = e => SET.rounds = e.target.value;
+}
+function showSetup() {
+  G.gid++; G = { gid: G.gid };
+  ['#seats', '#trick', '#hand', '#act', '#mebar', '#rinfo', '#lead', '#deck'].forEach(s => $(s).innerHTML = ''); phase('');
+  $$('.ov').forEach(o => o.classList.remove('show'));
+  buildSetup(); $('#setup').classList.add('show');
+}
+$('#sStart').onclick = () => {
+  SFX.unlock(); SFX.click();
+  const seats = SET.seats.slice(0, SET.count);
+  if (SET.mode === 'ai' && !seats.some(s => s.type === 'human')) seats[0].type = 'human';
+  saveSet();
+  $('#setup').classList.remove('show');
+  startGame();
+};
+$('#sRulesBtn').onclick = () => { SFX.click(); showRules(); };
+
+// ---------------- 룰렛 (해저탐험 방식) ----------------
+async function rouletteOrder(list, gid) {
+  const ov = $('#roulette'), chips = $('#roulette .rchips'), ord = $('#roulette .rorder'), msg = $('#roulette .rmsg');
+  ord.innerHTML = ''; msg.textContent = ''; $('#roulette .rbtn').innerHTML = '';
+  chips.innerHTML = list.map(p => `<div class="rchip"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</div>`).join('');
+  chips.style.setProperty('--cols', list.length === 4 ? 2 : Math.min(list.length, 3));
+  ov.classList.add('show');
+  const els = [...chips.children];
+  gsap.from('#roulette .panel', { scale: .8, opacity: 0, duration: .35, ease: 'back.out(2)' });
+  gsap.from(els, { y: 30, opacity: 0, stagger: .06, duration: .35, ease: 'back.out(2)' });
+  await sleep(700); chk(gid);
+  const n = list.length, first = Math.floor(Math.random() * n);
+  const total = n * (3 + Math.floor(Math.random() * 2)) + first;
+  for (let st = 0; st <= total; st++) {
+    els.forEach(e => e.classList.remove('hi')); els[st % n].classList.add('hi'); SFX.tick();
+    await sleep(45 + Math.pow(st / total, 3) * 330); chk(gid);
+  }
+  SFX.ding();
+  gsap.fromTo(els[first], { scale: 1.5 }, { scale: 1.12, duration: .5, ease: 'elastic.out(2,.4)' });
+  await sleep(600); chk(gid);
+  const rest = shuffle(list.map((_, i) => i).filter(i => i !== first));
+  const order = [first, ...rest].map(i => list[i]);
+  els.forEach(e => e.classList.remove('hi'));
+  [first, ...rest].forEach((li, k) => {
+    const row = document.createElement('div'); row.className = 'rord' + (k === 0 ? ' first' : '');
+    row.innerHTML = `<span class="num">${k + 1}</span><span class="dot" style="background:${list[li].color}"></span>${esc(list[li].name)}`;
+    ord.appendChild(row);
+    gsap.from(row, { x: -40, opacity: 0, duration: .35, delay: k * .12, ease: 'back.out(2)', onStart: () => SFX.tick() });
+    const chip = els[li]; chip.insertAdjacentHTML('afterbegin', `<span class="rnum">${k + 1}</span>`);
+    gsap.from(chip.querySelector('.rnum'), { scale: 0, duration: .3, delay: k * .12, ease: 'back.out(3)' });
+  });
+  await sleep(order.length * 120 + 400); chk(gid);
+  msg.textContent = `${order[0].name}부터 시작합니다!`;
+  gsap.from(msg, { scale: .5, opacity: 0, duration: .4, ease: 'back.out(3)' });
+  SFX.good();
+  const btnWrap = $('#roulette .rbtn');
+  btnWrap.innerHTML = '<button class="btn gold" id="rStart">시작!</button>';
+  gsap.from('#rStart', { scale: .4, opacity: 0, duration: .4, ease: 'back.out(2.5)' });
+  await new Promise(r => $('#rStart').onclick = () => { SFX.click(); r(); });
+  chk(gid);
+  btnWrap.innerHTML = '';
+  await gsap.to('#roulette .panel', { opacity: 0, scale: .9, duration: .3 });
+  ov.classList.remove('show'); gsap.set('#roulette .panel', { opacity: 1, scale: 1 });
+  return order;
+}
+
+// ---------------- 게임 시작 ----------------
+async function startGame() {
+  G.gid++; const gid = G.gid;
+  const seats = SET.seats.slice(0, SET.count).map((s, i) => ({ name: (s.name || '').trim() || DEF_NAMES[i], ai: SET.mode === 'human' || s.type === 'human' ? null : s.type, color: COLORS[i] }));
+  const o = { kraken: SET.kraken, whale: SET.whale, loot: SET.loot, abilities: SET.abilities, scoring: SET.scoring, cannon: SET.scoring === 'rascal' && SET.cannon, rounds: SET.rounds };
+  G = { gid, o, players: [], ghost: null, hist: [], n: 0, plays: [], alliances: [], trickNo: 0 };
+  try {
+    const order = await rouletteOrder(seats, gid);
+    G.players = order.map((s, i) => ({ id: i, ...s, score: 0, hand: [], bid: null, won: 0, caps: [], rb: 0, shot: 'grape' }));
+    if (G.players.length === 2) G.ghost = { hand: [] };
+    G.rounds = roundList(o, handsCount());
+    if (!isMulti()) G.viewer = G.players.find(p => !p.ai).id;
+    render();
+    for (let ri = 0; ri < G.rounds.length; ri++) await playRound(ri, gid);
+    await finalScreen(gid);
+  } catch (e) { if (e !== ABORT) { console.error(e); toast('오류가 났어요: ' + e.message, 5000); } }
+}
+function trickOrder(leader) {
+  if (G.ghost) {
+    const s = G.starter, o = 1 - s;
+    if (leader === 'G') return ['G', s, o];
+    return [leader, 'G', 1 - leader];
+  }
+  const n = G.players.length; return Array.from({ length: n }, (_, k) => (leader + k) % n);
+}
+
+// ---------------- 라운드 ----------------
+async function playRound(ri, gid) {
+  const o = G.o, n = G.rounds[ri];
+  Object.assign(G, { ri, n, trickNo: 0, plays: [], alliances: [], bidShown: false, shotShown: false, phaseName: 'deal', turn: null, seen: new Set(), known: {} });
+  for (const p of G.players) Object.assign(p, { hand: [], bid: null, won: 0, caps: [], rb: 0, shot: 'grape' });
+  let leader;
+  if (G.ghost) { G.starter = ri % 2; leader = G.starter; G.ghost.hand = []; } else leader = ri % G.players.length;
+  G.roundLeader = leader; G.trickLeader = leader;
+  const deck = shuffle(makeDeck(o)); G.all = deck.slice();
+  const order = trickOrder(leader), seq = [];
+  for (let k = 0; k < n; k++) for (const pid of order) { const c = deck.pop(); seq.push([pid, c]); (pid === 'G' ? G.ghost.hand : G.players[pid].hand).push(c); }
+  G.deck = deck;
+  G.dealing = new Set(seq.map(x => x[1].id));
+  for (const p of G.players) sortHand(p.hand);
+  renderTrick(); render();
+  phase(`${ri + 1}라운드 · ${n}장씩 나눠 줍니다`);
+  await banner(`${ri + 1}라운드<br><span style="font-size:.5em">${n}장</span>`, '#0b1626cc', 700); chk(gid);
+  await dealAnim(seq, gid);
+  G.dealing = null; render();
+  if (G.viewer != null) { const cs = [...$('#hand').children]; cs.forEach((e, i) => gsap.from(e, { rotationY: 90, duration: .3, delay: i * .03 })); SFX.flip(); setTimeout(() => cs.forEach(e => { e.classList.remove('glint'); void e.offsetWidth; e.classList.add('glint'); }), 350); }
+  await wait(450); chk(gid);
+  await biddingPhase(gid);
+  if (o.cannon) await shotPhase(gid);
+  G.phaseName = 'trick';
+  let lead = leader;
+  for (let k = 0; k < n; k++) { G.trickNo = k; lead = await playTrick(lead, gid); }
+  await roundEnd(gid);
+}
+async function dealAnim(seq, gid) {
+  const deckEl = $('#deck .cardback') || $('#deck');
+  const from = deckEl.getBoundingClientRect();
+  const step = Math.max(26, Math.min(120, 2600 / seq.length));
+  let last = Promise.resolve();
+  for (const [pid, c] of seq) {
+    const to = pid === G.viewer ? $('#hand').getBoundingClientRect() : seatRect(pid);
+    const f = backEl(); f.classList.add('flying');
+    const w = Math.max(30, from.width);
+    f.style.width = w + 'px'; f.style.left = (to.left + to.width / 2 - w / 2) + 'px'; f.style.top = (to.top + Math.min(to.height, 60) / 2 - w * .72) + 'px';
+    document.body.appendChild(f);
+    SFX.deal();
+    const rot = Math.random() * 14 - 7;
+    last = flyFrom(f, from, 460, rot).then(() => {
+      f.remove();
+      if (G.dealing) { G.dealing.delete(c.id); if (pid === G.viewer) { const e = $(`#hand .card[data-id="${c.id}"]`); if (e) e.style.visibility = ''; } }
+      const s = seatEl(pid); if (s) { const cn = s.querySelector('.cnt'); if (cn) cn.textContent = '🂠' + dealtCount(pid === 'G' ? G.ghost.hand : G.players[pid].hand); }
+    });
+    await sleep(step); chk(gid);
+  }
+  await last; await sleep(120); chk(gid);
+}
+
+// ---------------- 비딩 ----------------
+function aiBidFor(p) {
+  const np = handsCount(), n = G.n;
+  if (p.ai === 'hard') {
+    const others = G.players.filter(q => q !== p).map(q => q.hand.length).concat(G.ghost ? [G.ghost.hand.length] : []);
+    const pool = G.all.filter(c => !p.hand.includes(c));
+    return aiBidSim(p.hand, others, n, np, pool, 22);
+  }
+  return aiBid(p.hand, np, n, p.ai);
+}
+async function biddingPhase(gid) {
+  G.phaseName = 'bid'; G.turn = null; render();
+  phase('🎯 비딩 — 몇 트릭을 이길까요?');
+  const ais = G.players.filter(p => p.ai);
+  const humans = G.players.filter(p => !p.ai);
+  // AI는 순서대로 '정함' 표시
+  (async () => { for (const p of ais) { await wait(250 + Math.random() * 400); if (G.gid !== gid) return; p.bid = aiBidFor(p); render(); } })();
+  for (const h of humans) {
+    if (isMulti()) { G.viewer = null; render(); await curtain(h.id, '비딩을 정할 차례예요. 다른 사람은 화면을 보지 마세요'); chk(gid); G.viewer = h.id; render(); }
+    h.bid = await bidUI(h, gid); chk(gid);
+    if (isMulti()) { G.viewer = null; }
+    render();
+  }
+  while (ais.some(p => p.bid == null)) { await sleep(100); chk(gid); }
+  if (isMulti()) G.viewer = null;
+  // 요-호-호
+  await yohoho(gid);
+  G.bidShown = true; G.phaseName = 'bidshown'; render();
+  for (const p of G.players) { const s = seatEl(p.id); if (s) gsap.fromTo(s.querySelector('.bw'), { scale: 2.2 }, { scale: 1, duration: .45, ease: 'back.out(3)' }); }
+  SFX.ding();
+  const sum = G.players.reduce((s, p) => s + p.bid, 0);
+  phase(`비딩 합계 ${sum} / 트릭 ${G.n}개 — ${sum > G.n ? '치열한 싸움!' : sum < G.n ? '다들 몸을 사리네요' : '딱 맞아요'}`);
+  await wait(1100); chk(gid);
+}
+function bidUI(p, gid) {
+  return new Promise(res => {
+    let pick = null;
+    const act = $('#act');
+    const draw = () => {
+      act.innerHTML = `<div class="q">🎯 몇 트릭을 이길까요?</div>`;
+      for (let b = 0; b <= G.n; b++) {
+        const e = document.createElement('button'); e.className = 'btn bid' + (pick === b ? ' on' : ''); e.textContent = b;
+        e.onclick = () => { SFX.tick(); pick = b; draw(); }; act.appendChild(e);
+      }
+      const ok = document.createElement('button'); ok.className = 'btn gold'; ok.textContent = pick == null ? '숫자를 고르세요' : `${pick} 확정`; ok.disabled = pick == null;
+      ok.onclick = () => { if (G.gid !== gid) return; SFX.click(); act.innerHTML = ''; res(pick); };
+      act.appendChild(ok);
+    };
+    draw();
+  });
+}
+async function yohoho(gid) {
+  phase('다 함께… 요-호-호!');
+  const t = $('#table');
+  for (const w of ['요!', '호!', '호!']) {
+    SFX.knock();
+    gsap.fromTo(t, { y: 0 }, { y: 6, duration: .06, yoyo: true, repeat: 1 });
+    await banner(w, '#00000088', 260); chk(gid);
+  }
+  SFX.yoho();
+}
+async function shotPhase(gid) {
+  G.phaseName = 'shot'; render();
+  phase('💣 승부수: 그레이프샷(보통) 또는 캐논볼(정확히 맞히면 15×카드 수, 틀리면 0점)');
+  for (const p of G.players) if (p.ai) p.shot = aiCannon(p.hand, handsCount(), G.n, p.bid, p.ai);
+  for (const h of G.players.filter(p => !p.ai)) {
+    if (isMulti()) { G.viewer = null; render(); await curtain(h.id, '그레이프샷 / 캐논볼을 고를 차례예요'); chk(gid); G.viewer = h.id; render(); }
+    h.shot = await new Promise(res => {
+      const act = $('#act'); act.innerHTML = `<div class="q">승부수를 고르세요 (비딩 ${h.bid})</div>`;
+      const a = document.createElement('button'); a.className = 'btn blue'; a.innerHTML = '🍇 그레이프샷<br><small>맞히면 10×n, 1 차이면 절반</small>';
+      const b = document.createElement('button'); b.className = 'btn red'; b.innerHTML = '💣 캐논볼<br><small>맞히면 15×n, 틀리면 0</small>';
+      a.onclick = () => { SFX.click(); act.innerHTML = ''; res('grape'); }; b.onclick = () => { SFX.click(); act.innerHTML = ''; res('cannon'); };
+      act.append(a, b);
+    }); chk(gid);
+    if (isMulti()) G.viewer = null;
+  }
+  await yohoho(gid);
+  G.shotShown = true; render();
+  const c = G.players.filter(p => p.shot === 'cannon').map(p => p.name);
+  phase(c.length ? `💣 캐논볼: ${c.map(esc).join(', ')}` : '모두 그레이프샷!');
+  await wait(1000); chk(gid);
+}
+
+// ---------------- 트릭 ----------------
+function aiCtx(p, plays, j, order) {
+  const known = G.known[p.id] || new Set();
+  const unseen = G.all.filter(c => !G.seen.has(c.id) && !p.hand.includes(c) && !known.has(c.id));
+  const cardsInOthers = G.players.reduce((s, q) => q === p ? s : s + q.hand.length, 0) + (G.ghost ? G.ghost.hand.length : 0);
+  return { hand: p.hand, plays, bid: p.bid, won: p.won, diff: p.ai, after: order.length - 1 - j, unseen, cardsInOthers };
+}
+async function playTrick(leader, gid) {
+  const order = trickOrder(leader);
+  G.plays = []; G.trickLeader = leader; renderTrick(); render();
+  for (let j = 0; j < order.length; j++) {
+    const pid = order[j];
+    G.turn = pid; render();
+    let card, as;
+    if (pid === 'G') {
+      phase('👻 그레이비어드가 맨 위 카드를 뒤집어요');
+      await wait(650); chk(gid);
+      card = G.ghost.hand.shift(); as = card.t === 'tigress' ? 'escape' : undefined;
+      G.lastFrom = null;
+    } else {
+      const p = G.players[pid];
+      if (p.ai) {
+        phase(`${esc(p.name)} 생각 중…`);
+        await wait(550 + Math.random() * 350); chk(gid);
+        const ch = aiChoose(aiCtx(p, G.plays, j, order));
+        card = p.hand.splice(ch.i, 1)[0]; as = ch.as; G.lastFrom = null;
+      } else {
+        if (isMulti()) { G.viewer = null; render(); await curtain(pid, `트릭 ${G.trickNo + 1}에 카드를 낼 차례예요`); chk(gid); G.viewer = pid; }
+        phase(`${esc(p.name)}의 차례 — 카드를 고르세요`);
+        const r = await new Promise(resolve => { G.await = { pid, resolve }; G.sel = null; render(); showPlayBtn(); if (!isMulti()) SFX.click(); });
+        chk(gid);
+        card = r.card; as = r.as;
+        if (isMulti()) G.viewer = null;
+      }
+    }
+    G.plays.push({ card, as, pid }); G.seen.add(card.id);
+    renderTrick(); render();
+    const slot = $('#trick').lastElementChild;
+    SFX.card();
+    const from = G.lastFrom || seatRect(pid);
+    if (slot) { await flyFrom(slot.querySelector('.card'), from, 380, Math.random() * 16 - 8); }
+    if (card.t === 'tigress') toast(`${pname(pid)}: 티그리스를 ${as === 'pirate' ? '⚔ 해적' : '🏳 백기'}으로!`);
+    await wait(180); chk(gid);
+  }
+  G.turn = null; render();
+  return await resolveAndShow(gid);
+}
+async function resolveAndShow(gid) {
+  const plays = G.plays, res = resolveTrick(plays);
+  const slots = [...$('#trick').children];
+  const name = i => pname(plays[i].pid);
+  await wait(350); chk(gid);
+  if (res.mode === 'kraken' || res.mode === 'whale' || res.mode === 'whale-void') {
+    if (res.beaten >= 0 && res.beaten != null) { toast(`🐙🐋 두 괴물의 싸움! 나중에 나온 ${res.mode === 'kraken' ? '크라켄' : '흰고래'} 승리`); }
+  }
+  if (res.mode === 'kraken') {
+    SFX.kraken();
+    await banner('🐙 크라켄!<br><span style="font-size:.45em">이 트릭은 바다 밑으로…</span>', '#2a0d2acc', 1100); chk(gid);
+    gsap.to(slots.map(s => s.querySelector('.card')), { y: 80, rotation: () => Math.random() * 40 - 20, opacity: 0, duration: .8, stagger: .05, ease: 'power2.in' });
+    await wait(900); chk(gid);
+    phase(res.would >= 0 ? `트릭이 사라졌어요. 원래 승자 ${name(res.would)}이(가) 다음 트릭을 시작해요` : '트릭이 사라졌어요');
+    await wait(1200); chk(gid);
+    return await afterTrick(res.next, gid);
+  }
+  if (res.mode === 'whale' || res.mode === 'whale-void') {
+    SFX.whale();
+    $('#trick').classList.add('whiten');
+    await banner('🐋 흰고래!<br><span style="font-size:.45em">특수 카드는 힘을 잃고 숫자만 비교해요</span>', '#1f5f8bcc', 1100); chk(gid);
+    if (res.mode === 'whale-void') {
+      gsap.to(slots.map(s => s.querySelector('.card')), { y: 60, opacity: 0, duration: .7, stagger: .05, ease: 'power2.in' });
+      phase(`숫자 카드가 없어 트릭이 사라졌어요. ${name(res.monster)}이(가) 다음 트릭을 시작해요`);
+      await wait(1500); chk(gid);
+      return await afterTrick(res.next, gid);
+    }
+  }
+  // 승자 처리
+  const wi = res.winner, wpl = plays[wi], wpid = wpl.pid;
+  slots[wi].classList.add('win'); SFX.win();
+  gsap.fromTo(slots[wi], { scale: 1 }, { scale: 1.12, duration: .25, yoyo: true, repeat: 1 });
+  phase(`🏆 ${name(wi)} 승리! (${cardName(wpl.card, wpl.as)})`);
+  if (wpid !== 'G') {
+    const p = G.players[wpid];
+    p.won++;
+    const caps = captureBonus(plays, res); p.caps.push(...caps);
+    const r = slots[wi].getBoundingClientRect();
+    caps.forEach((c, k) => { floatText(r, `+${c.pts} ${c.label}`, .25 + k * .35); setTimeout(() => SFX.coin(), (250 + k * 350)); });
+    if (caps.length) setTimeout(() => toast('보너스는 비딩에 성공해야 받아요'), 600);
+    // 전리품 동맹
+    plays.forEach(pl => { if (pl.card.t === 'loot' && pl.pid !== 'G' && pl.pid !== wpid) { G.alliances.push([pl.pid, wpid]); setTimeout(() => toast(`🤝 ${pname(pl.pid)} ↔ ${pname(wpid)} 동맹! 둘 다 성공하면 각자 +20`), 900); } });
+  } else {
+    plays.forEach(pl => { if (pl.card.t === 'loot' && pl.pid !== 'G') setTimeout(() => toast('그레이비어드와는 동맹을 맺을 수 없어요'), 900); });
+  }
+  await wait(1300); chk(gid);
+  // 모으기
+  const to = seatRect(wpid);
+  slots.forEach((s, k) => {
+    const c = s.querySelector('.card'), r = c.getBoundingClientRect();
+    gsap.to(c, { x: to.left + to.width / 2 - (r.left + r.width / 2), y: to.top + to.height / 2 - (r.top + r.height / 2), scale: .3, opacity: 0, duration: .5 * SPD[SET.speed], delay: k * .04, ease: 'power2.in' });
+  });
+  await wait(650); chk(gid);
+  render();
+  let next = res.next;
+  if (G.o.abilities && res.mode === 'normal' && wpid !== 'G' && wpl.card.t === 'pirate') next = await ability(wpid, wpl.card, next, gid);
+  return await afterTrick(next, gid);
+}
+async function afterTrick(next, gid) {
+  G.plays = []; renderTrick(); render();
+  return next;
+}
+
+// ---------------- 해적 능력 ----------------
+async function ability(pid, card, next, gid) {
+  const key = PIRATES[card.pi].key, p = G.players[pid], last = G.trickNo >= G.n - 1;
+  if (last && (key === 'rosie' || key === 'bendt' || key === 'juanita')) return next;
+  SFX.ability();
+  await banner(`🏴‍☠️ ${PIRATES[card.pi].name}<br><span style="font-size:.45em">${PIRATES[card.pi].ab}</span>`, '#7b241ccc', 900); chk(gid);
+  if (p.ai) {
+    const need = p.bid - p.won;
+    if (key === 'rosie') {
+      const nx = need > 0 ? pid : G.players[(pid + 1) % G.players.length].id;
+      toast(`🧭 로지: 다음 트릭은 ${pname(nx)}부터`); await wait(1000); return nx;
+    }
+    if (key === 'bendt') {
+      const drawn = G.deck.splice(Math.max(0, G.deck.length - 2), 2); p.hand.push(...drawn);
+      const sorted = p.hand.map((c, i) => ({ c, i, pw: power(c) })).sort((a, b) => need > 0 ? a.pw - b.pw : b.pw - a.pw);
+      const drop = new Set(sorted.slice(0, drawn.length).map(x => x.c.id));
+      p.hand = sortHand(p.hand.filter(c => !drop.has(c.id)));
+      toast(`🎴 ${esc(p.name)}: ${drawn.length}장 뽑고 ${drawn.length}장 버렸어요`); render(); await wait(1000); return next;
+    }
+    if (key === 'rascal') {
+      const remain = G.n - G.trickNo - 1;
+      const v = p.ai === 'easy' ? [0, 10][Math.floor(Math.random() * 2)] : p.ai === 'hard' ? (need === 0 && p.hand.filter(c => ['escape', 'loot', 'kraken'].includes(c.t)).length >= remain ? 20 : need < 0 ? 0 : 10) : (need >= 0 ? 10 : 0);
+      p.rb = v; toast(`💰 ${esc(p.name)}: ${v}점 걸기`); render(); await wait(1000); return next;
+    }
+    if (key === 'juanita') { G.known[pid] = new Set(G.deck.map(c => c.id)); toast(`🔍 ${esc(p.name)}이(가) 남은 덱을 몰래 봤어요`); await wait(900); return next; }
+    if (key === 'harry') {
+      const proj = p.won + expectedWins(p.hand, handsCount(), G.n);
+      const d = proj - p.bid >= .7 ? 1 : (proj - p.bid <= -.7 && p.bid > 0) ? -1 : 0;
+      p.bid += d; toast(`💪 해리: ${esc(p.name)} 비딩 ${d > 0 ? '+1' : d < 0 ? '-1' : '그대로'} → ${p.bid}`); render(); await wait(1100); return next;
+    }
+    return next;
+  }
+  // 사람
+  const priv = key === 'bendt' || key === 'juanita';
+  if (isMulti() && priv) { G.viewer = null; render(); await curtain(pid, `${PIRATES[card.pi].name} 능력을 쓸 차례예요`, '능력 쓰기', '🏴‍☠️'); chk(gid); G.viewer = pid; render(); }
+  if (key === 'rosie') {
+    const nx = await modal('🧭 로지 디레이니', '다음 트릭을 누가 시작할까요?', G.players.map(q => ({ label: `<span style="color:${q.color}">●</span> ${esc(q.name)}`, v: q.id })));
+    chk(gid); toast(`다음 트릭은 ${pname(nx)}부터`); return nx;
+  }
+  if (key === 'rascal') {
+    const v = await modal('💰 라스칼 오브 로아탄', '몇 점을 걸까요?<div class="note">이번 라운드 비딩에 성공하면 얻고, 실패하면 잃어요</div>', [0, 10, 20].map(x => ({ label: `${x}점`, cls: x ? 'gold' : '', v: x })));
+    chk(gid); p.rb = v; render(); return next;
+  }
+  if (key === 'harry') {
+    const v = await modal('💪 해리 더 자이언트', `현재 비딩 <b>${p.bid}</b> · 획득 <b>${p.won}</b><br>비딩을 바꿀까요?`, [
+      ...(p.bid > 0 ? [{ label: '-1', cls: 'blue', v: -1 }] : []), { label: '그대로', v: 0 }, { label: '+1', cls: 'red', v: 1 }]);
+    chk(gid); p.bid += v; render(); toast(`${esc(p.name)} 비딩 → ${p.bid}`); return next;
+  }
+  if (key === 'juanita') {
+    const html = `<div class="note center" style="margin-bottom:8px">나눠주지 않은 카드 ${G.deck.length}장 (이번 라운드에 나오지 않아요)</div><div class="cardgrid">${sortHand(G.deck.slice()).map(c => `<div class="card">${ART.svg(c)}</div>`).join('')}</div>`;
+    await modal('🔍 후아니타 제이드', html, [{ label: '확인', cls: 'gold', v: 1 }]); chk(gid);
+    if (isMulti()) { G.viewer = null; render(); }
+    return next;
+  }
+  if (key === 'bendt') {
+    const drawn = G.deck.splice(Math.max(0, G.deck.length - 2), 2);
+    if (!drawn.length) { toast('남은 덱이 없어요'); return next; }
+    const newIds = new Set(drawn.map(c => c.id));
+    p.hand.push(...drawn); sortHand(p.hand); render();
+    const k = drawn.length, picks = new Set();
+    await modal('🎴 벤트 더 밴딧', `<div class="note center">파란 테두리가 새로 뽑은 카드예요. 버릴 카드 ${k}장을 고르세요</div><div class="cardgrid" id="bgrid"></div>`,
+      [{ label: `버리기`, cls: 'red', id: 'bOk', check: () => picks.size === k, v: 1 }],
+      () => {
+        const grid = $('#bgrid');
+        p.hand.forEach(c => {
+          const e = document.createElement('div'); e.className = 'card' + (newIds.has(c.id) ? ' new' : ''); e.innerHTML = ART.svg(c);
+          e.onclick = () => { if (picks.has(c.id)) picks.delete(c.id); else if (picks.size < k) picks.add(c.id); else return SFX.reject(); SFX.tick(); e.classList.toggle('pick', picks.has(c.id)); $('#bOk').textContent = `버리기 (${picks.size}/${k})`; };
+          grid.appendChild(e);
+        });
+        $('#bOk').textContent = `버리기 (0/${k})`;
+      });
+    chk(gid);
+    p.hand = sortHand(p.hand.filter(c => !picks.has(c.id)));
+    if (isMulti()) G.viewer = null;
+    render(); return next;
+  }
+  return next;
+}
+
+// ---------------- 라운드 끝 ----------------
+async function roundEnd(gid) {
+  G.phaseName = 'score';
+  const sc = scoreRound(G.players, G.n, G.o, G.alliances);
+  const rows = G.players.map((p, i) => ({ id: p.id, bid: p.bid, won: p.won, shot: p.shot, caps: p.caps.slice(), ...sc[i] }));
+  rows.forEach(r => G.players[r.id].score += r.total);
+  G.hist.push({ n: G.n, rows });
+  render();
+  const anyOk = rows.some(r => r.bid === r.won && !G.players[r.id].ai) || (!isMulti() && false);
+  const me = G.players.find(p => !p.ai);
+  if (!isMulti() && me) { const r = rows.find(x => x.id === me.id); (r.bid === r.won ? SFX.good : SFX.bad)(); } else SFX.good();
+  const last = G.ri === G.rounds.length - 1;
+  const fmt = v => `<span class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${v > 0 ? '+' : ''}${v}</span>`;
+  const html = `<table class="sc"><tr><th></th><th>비딩</th><th>획득</th><th>기본</th><th>보너스</th><th>합계</th><th>총점</th></tr>${rows.map(r => {
+    const p = G.players[r.id];
+    const bon = [...r.caps.map(c => `${c.label} +${c.pts}`), ...(r.loot ? [`전리품 동맹 +${r.loot}`] : []), ...(r.bet ? [`라스칼 걸기 ${r.bet > 0 ? '+' : ''}${r.bet}`] : []), ...(G.o.cannon && r.shot === 'cannon' ? ['💣 캐논볼'] : [])];
+    return `<tr><td class="l"><span style="color:${p.color}">●</span> ${esc(p.name)}</td><td>${r.bid}</td><td>${r.won}${r.bid === r.won ? ' ✅' : ' ❌'}</td><td>${fmt(r.base)}</td><td>${fmt(r.bonus)}</td><td><b>${fmt(r.total)}</b></td><td><b>${p.score}</b></td></tr>${bon.length ? `<tr><td></td><td colspan="6"><div class="chips">${bon.map(b => `<span>${esc(b)}</span>`).join('')}${r.bid !== r.won && r.caps.length ? '<span>(비딩 실패로 보너스 없음)</span>' : ''}</div></td></tr>` : ''}`;
+  }).join('')}</table>`;
+  await modal(`${G.ri + 1}라운드 결과`, html, [{ label: last ? '🏆 최종 결과' : '다음 라운드 ⚓', cls: 'gold', v: 1 }]);
+  chk(gid);
+}
+async function finalScreen(gid) {
+  const rank = G.players.slice().sort((a, b) => b.score - a.score);
+  SFX.crown();
+  const top = rank[0].score, winners = rank.filter(p => p.score === top);
+  const html = `<div class="center" style="font-size:54px" id="crown">👑</div><div class="center pbig">${winners.map(p => esc(p.name)).join(', ')}</div><div class="center" style="margin-bottom:10px">일곱 바다의 선장이 되었어요!</div>
+    <table class="sc"><tr><th>순위</th><th>이름</th><th>점수</th></tr>${rank.map((p, i) => `<tr><td>${rank.findIndex(q => q.score === p.score) + 1}</td><td class="l"><span style="color:${p.color}">●</span> ${esc(p.name)}${p.ai ? ` <small>(AI·${LEVEL[p.ai]})</small>` : ''}</td><td><b>${p.score}</b></td></tr>`).join('')}</table>`;
+  const v = await modal('🏆 최종 결과', html, [{ label: '📊 점수표', v: 'board' }, { label: '다시 하기', cls: 'gold', v: 'again' }, { label: '설정으로', v: 'setup' }],
+    () => gsap.fromTo('#crown', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: .8, ease: 'elastic.out(1.2,.4)' }));
+  if (gid !== G.gid) return;
+  if (v === 'board') { showBoard(); await new Promise(r => { const f = () => { $('#iClose').removeEventListener('click', f); r(); }; $('#iClose').addEventListener('click', f); }); return finalScreen(gid); }
+  if (v === 'again') return startGame();
+  showSetup();
+}
+
+// ---------------- 점수표·규칙 ----------------
+function showBoard() {
+  if (!G.players || !G.players.length) return info('📊 점수표', '<div class="center">게임을 시작하면 볼 수 있어요</div>');
+  const ps = G.players;
+  const html = `<div style="overflow:auto"><table class="sc"><tr><th>R</th>${ps.map(p => `<th style="color:${p.color}">${esc(p.name)}</th>`).join('')}</tr>
+  ${G.hist.map((h, i) => `<tr><td><b>${i + 1}</b><br><small>${h.n}장</small></td>${h.rows.map(r => `<td><small>${r.bid}/${r.won}</small><br><span class="${r.total > 0 ? 'pos' : r.total < 0 ? 'neg' : ''}">${r.total > 0 ? '+' : ''}${r.total}</span></td>`).join('')}</tr>`).join('')}
+  <tr><td><b>합계</b></td>${ps.map(p => `<td><b>${p.score}</b></td>`).join('')}</tr></table></div><div class="note center">작은 글씨는 비딩/획득</div>`;
+  info('📊 점수표', html);
+}
+function showRules() {
+  info('📖 스컬킹 규칙', `<div class="rules">
+<p><b>목표</b> — 매 라운드 이길 트릭 수를 정확히 맞혀 10라운드 뒤 최고 점수를 내요.</p>
+<p><b>진행</b> — n라운드에는 n장씩 받아요. 손패를 보고 비딩한 뒤 "요-호-호"로 동시에 공개해요. 트릭을 이긴 사람이 다음 트릭을 시작하고, 라운드마다 시작하는 사람이 왼쪽으로 넘어가요.</p>
+<p><b>무늬 따르기</b> — 리드 무늬 숫자 카드가 있으면 따라 내야 해요. 특수 카드는 언제든 낼 수 있어요. 검정 해적기는 다른 숫자 카드를 모두 이기는 으뜸패예요.</p>
+<p><b>특수 카드</b></p><ul>
+<li>스컬킹 → 숫자·해적을 이김, 인어에게 짐</li><li>해적 → 숫자·인어를 이김, 스컬킹에게 짐</li><li>인어 → 숫자·스컬킹을 이김, 해적에게 짐</li>
+<li>해적·스컬킹·인어가 모두 나오면 인어 승리</li><li>같은 종류가 여러 장이면 먼저 낸 카드 승리</li>
+<li>백기 → 모든 카드에 짐. 모두 백기면 첫 카드 승리</li><li>티그리스 → 낼 때 해적 또는 백기 선택</li></ul>
+<p><b>리드</b> — 백기(·백기 티그리스·전리품)로 시작하면 다음 숫자 카드가 무늬를 정해요. 해적·인어·스컬킹·크라켄·흰고래로 시작하면 무늬가 없어요.</p>
+<p><b>점수 (스컬킹 방식)</b> — 비딩 성공 시 트릭당 +20, 실패 시 차이당 -10. 0 비딩은 성공 시 +10×카드 수, 실패 시 -10×카드 수.</p>
+<p><b>점수 (라스칼 방식)</b> — 10×카드 수를 걸고 정확히 맞히면 전부, 1 차이면 절반, 2 이상 차이면 0. 캐논볼은 맞히면 15×카드 수, 틀리면 0.</p>
+<p><b>보너스 (비딩 성공 시)</b> — 컬러 14 +10, 검정 14 +20, 해적이 인어 포획 +20, 스컬킹이 해적 포획 +30, 인어가 스컬킹 포획 +40.</p>
+<p><b>확장 카드</b></p><ul>
+<li>🐙 크라켄 → 트릭이 사라짐. 원래 이겼을 사람이 다음을 시작</li>
+<li>🐋 흰고래 → 특수 카드 무력화, 숫자만 비교(동점은 먼저 낸 카드). 숫자가 없으면 트릭이 사라지고 흰고래를 낸 사람이 다음을 시작</li>
+<li>크라켄과 흰고래가 함께 나오면 나중에 낸 쪽만 적용</li>
+<li>💰 전리품 → 백기처럼 지고, 그 트릭 승자와 동맹. 둘 다 성공하면 각자 +20</li></ul>
+<p><b>해적 능력</b> — 이름 있는 해적으로 트릭을 <b>이기면</b> 바로 발동해요.</p><ul>
+${PIRATES.map(p => `<li>${p.name} → ${p.ab}</li>`).join('')}</ul>
+<p><b>2인</b> — 유령 그레이비어드가 함께해요. 비딩·점수는 없고, 항상 두 번째로 맨 위 카드를 뒤집어 내요(무늬를 안 따라도 되고 티그리스는 백기). 그레이비어드가 이기면 다음 트릭을 시작해요.</p>
+</div>`);
+}
+$('#bScore').onclick = () => { SFX.click(); showBoard(); };
+$('#bRules').onclick = () => { SFX.click(); showRules(); };
+$('#bSound').onclick = () => { SET.sound = !SET.sound; saveSet(); $('#bSound').textContent = SET.sound ? '🔊' : '🔇'; if (SET.sound) SFX.click(); };
+$('#bMenu').onclick = async () => {
+  SFX.click();
+  if (!G.players || !G.players.length) return showSetup();
+  const v = await new Promise(res => {
+    info('☰ 메뉴', `<div class="center">게임을 그만두고 설정 화면으로 갈까요?</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn red" id="qYes">처음으로</button></div>`);
+    $('#qYes').onclick = () => { $('#info').classList.remove('show'); res(true); };
+  });
+  if (v) showSetup();
+};
+$('#bSound').textContent = SET.sound ? '🔊' : '🔇';
+gsap.set('#toast', { xPercent: -50 });
+$('#svgdefs').innerHTML = ART.DEFS;
+showSetup();
+
+</script>
+</body>
+</html>
