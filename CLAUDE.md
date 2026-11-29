@@ -15,7 +15,7 @@
 
 ## 구조
 
-- **단일 파일** `index.html` (HTML + CSS + JS 3개 블록). 빌드 도구 없음, GitHub Pages(`main`)로 배포.
+- **단일 파일** `index.html` (HTML + CSS + JS 3개 블록). 빌드 도구 없음. `main`에 푸시하면 Vercel(https://skullking-jkh.vercel.app)로 자동 배포.
 - 외부 의존성: GSAP 3.12.5(jsdelivr), 구글 폰트 East Sea Dokdo(제목·안내·큰 글씨·규칙 창. 작은 글씨는 고딕).
 - 그래픽은 SVG로 직접 그림(원작 일러스트 사용 금지). 효과음은 Web Audio 합성(`SFX`).
 
@@ -31,7 +31,7 @@
    - 설정: `SET`(localStorage `skullking.settings.v1`, 기본값 모든 규칙 켜짐 + 마지막 설정 기억), `buildSetup()`
    - 시작: `startGame()` → `rouletteOrder()`(해저탐험 방식 룰렛: 1번만 룰렛, 나머지 랜덤) → `playRound()` × N → `finalScreen()`
    - 라운드: `dealAnim()`(Hit, Stay 방식 딜링) → `biddingPhase()`(+`yohoho()`) → `shotPhase()`(라스칼+캐논볼) → `playTrick()` × n → `resolveAndShow()` → `ability()` → `roundEnd()`
-   - `trickOrder(leader)`: 2인은 그레이비어드(`'G'`)가 항상 두 번째(그가 이기면 첫 번째)
+   - `trickOrder(leader)`: 2인은 그레이비어드(`'G'`)가 항상 두 번째(그가 이기면 첫 번째). 손패는 섞인 순서대로 맨 위부터 냄. `G.ghost.won/caps/totalWon/totalBonus`로 획득 트릭·보너스를 참고용으로만 표시(점수·순위에는 넣지 않음)
    - 핫시트: 사람이 2명 이상이면 `curtain()`으로 손패 가림, `G.viewer`가 지금 손패를 보는 사람
    - 렌더: `render()`(상단, 순서 줄 `#order`, 자리 칸 `#seats`, 덱), `renderHand()`/`layoutHand()`, `renderTrick()`, `fitTrick()`(트릭 카드 크기 `--tw`를 테이블 크기·인원에 맞춤)
    - `#act`는 손패 위에 떠 있는 버튼 창(테이블 크기 고정용). 특수 카드를 처음 고르면 `cardDesc()` 설명 표시
