@@ -213,6 +213,16 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   #table{margin:4px 6px}
 }
 .ghostfx{position:fixed;left:0;top:0;z-index:44;pointer-events:none;filter:drop-shadow(0 0 14px #cfe8ffcc) drop-shadow(0 4px 6px #0008)}
+/* 자리 칸 점수 잘림 방지: 점수는 줄이지 않고, 비딩/획득 쪽만 줄임 */
+.seat .st{display:flex;align-items:center;gap:4px}
+.seat .st .bw{min-width:0;overflow:hidden;white-space:nowrap;display:flex;align-items:center;gap:1px}
+.seat .st .bw i{font-style:normal;opacity:.6;margin:0 2px}
+.seat .st .sc{flex:none;margin-left:auto;white-space:nowrap}
+@media (orientation:portrait) and (max-width:480px){
+  .seat .st{font-size:10px;letter-spacing:-.3px;gap:2px}
+  .seat .st .bw i{margin:0}
+  .seat .st .sc{font-size:10.5px;letter-spacing:-.4px}
+}
 </style>
 </head>
 <body>
@@ -241,7 +251,7 @@ table.sc td.l{text-align:left;font-weight:800;white-space:nowrap}
   <div class="tog"><div>라운드 구성</div><select id="sRounds"></select></div>
   <div class="tog"><div>진행 속도</div><div class="seg" id="sSpeed"><button data-v="slow">느림</button><button data-v="normal">보통</button><button data-v="fast">빠름</button></div></div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="sRulesBtn" style="color:#2b1d0e;border-color:#b89b5e">📖 규칙 보기</button><button class="btn gold" id="sStart">⚓ 출항!</button></div>
-  <div class="ver">v1.4 · 2026-11-29</div>
+  <div class="ver">v1.5 · 2026-11-29</div>
 </div></div>
 
 <div id="roulette" class="ov"><div class="panel"><h2>🎯 차례 정하기</h2><div class="rchips"></div><div class="rorder"></div><div class="rmsg"></div><div class="rbtn"></div></div></div>
@@ -876,7 +886,7 @@ function render() {
     } else {
       const p = G.players[pid];
       if (!isMulti() && !p.ai) d.classList.add('me');
-      const bidTxt = G.bidShown && p.bid != null ? `<span class="bw ${p.won === p.bid ? 'ok' : p.won > p.bid ? 'over' : ''}">🎯${p.bid} · ✅${p.won}</span>` : `<span class="bw">${G.phaseName === 'bid' ? (p.bid != null ? '✔ 정함' : '🤔 고민') : '—'}</span>`;
+      const bidTxt = G.bidShown && p.bid != null ? `<span class="bw ${p.won === p.bid ? 'ok' : p.won > p.bid ? 'over' : ''}">🎯${p.bid}<i>·</i>✅${p.won}</span>` : `<span class="bw">${G.phaseName === 'bid' ? (p.bid != null ? '✔ 정함' : '🤔 고민') : '—'}</span>`;
       const bd = [];
       if (p.ai) bd.push(`<i class=lv>AI·${LEVEL[p.ai]}</i>`);
       if (p.rb) bd.push(`💰${p.rb}`);
